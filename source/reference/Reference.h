@@ -18,7 +18,7 @@ class Textures{
 public:
     static inline Texture* BLANK;
     static inline Texture* BACKGROUND;
-    static inline Texture* BIKER;
+    static inline Texture* PLAYER;
     static inline Texture* CURSOR;
     static inline Texture* PISTOL;
     static inline Texture* MIST;

@@ -10,7 +10,7 @@ static void initTextures(AssetManager<Texture>& textureManager) {
     Textures::BLANK = textureManager.createAsset("resource/texture/blank.png", GL_RGBA);
     Textures::BACKGROUND = textureManager.createAsset("resource/texture/background/SpaceBackgroundHD.png", GL_RGBA);
 
-    Textures::BIKER = textureManager.createAsset("resource/texture/character/Biker/Biker.png", GL_RGBA);
+    Textures::PLAYER = textureManager.createAsset("resource/texture/character/Penitent/Penitent.png", GL_RGBA);
     Textures::NIGHTMARE = textureManager.createAsset("resource/texture/entity/Nightmare.png", GL_RGBA);
 
     Textures::CURSOR = textureManager.createAsset("resource/texture/ui/cursor_white.png", GL_RGBA);

@@ -5,18 +5,19 @@
 #include "PhysicsEngine.h"
 #include "reference/Global.h"
 
+#include <algorithm>
+#include <cmath>
+
+static constexpr float eps = 0.000001f;
+
 PhysicsEngine::PhysicsEngine() {
     Global::physicsEngine = this;
 }
 
 void PhysicsEngine::onUpdate(float deltaTime) {
 
-    static const float eps = 0.000001f;
-
-    // TODO only check for those tiles around the entity, not every one.
-    // Take initial pos and final pos, and make a rectangle out of it and only check for those ones
-    // Use new struct (terrainTiles) it's coordinates hold the tile data
     for (Entity* entity : physicsEntities) {
+
         if (!entity->onGround) {
             float gravityStr = Configuration::gravityStrength;
             if (entity->movementVec.y < 0.0f)
@@ -32,76 +33,83 @@ void PhysicsEngine::onUpdate(float deltaTime) {
         float dx = entity->movementVec.x * entity->speedModifier * deltaTime;
         float dy = entity->movementVec.y * deltaTime;
 
-        // X pass
-        AxisAlignedBB bbX = entity->collisionBB;
-        bbX.translate({dx, 0.0f});
+        resolveCollision(entity, dx, dy);
 
-        int minX, minY, maxX, maxY;
-        float scale = 0.1f;
-        if (dx > 0){
-            minX = (int)(entity->collisionBB.minX / scale);
-            maxX = (int)((entity->collisionBB.maxX + dx) / scale);
-        } else {
-            minX = (int)((entity->collisionBB.minX + dx) / scale);
-            maxX = (int)(entity->collisionBB.maxX / scale);
-        }
-
-        if (dy > 0){
-            maxY = (int)(entity->collisionBB.minY / scale);
-            minY = (int)((entity->collisionBB.maxY + dy) / scale);
-        } else {
-            maxY = (int)((entity->collisionBB.minY + dy) / scale);
-            minY = (int)(entity->collisionBB.maxY / scale);
-        }
-
-        minY*=-1;
-        maxY*=-1;
-
-        for (int i = minY; i < maxY; i++) {
-            for (int j = minX; j < maxX; j++) {
-                AxisAlignedBB &box = terrainTiles[i][j].collisionBox;
-                if (!box.intersects(bbX)) continue;
-                float xDiff = (box.getWidth() + bbX.getWidth())
-                              - std::max(bbX.maxX - box.minX, box.maxX - bbX.minX);
-                float yDiff = (box.getHeight() + bbX.getHeight())
-                              - std::max(bbX.maxY - box.minY, box.maxY - bbX.minY);
-                if (xDiff >= yDiff) continue; // floor/ceiling — defer to Y pass
-                float sign = (bbX.getCenter().x >= box.getCenter().x) ? 1.0f : -1.0f;
-                float correction = sign * (xDiff - eps);
-                bbX.translate({correction, 0.0f});
-                dx += correction;
-                entity->movementVec.x = 0.0f;
-            }
-        }
-
-        // Y pass
-        AxisAlignedBB bbY = bbX;
-        bbY.translate({0.0f, dy});
-        for (int i = minY; i < maxY; i++) {
-            for (int j = minX; j < maxX; j++) {
-                AxisAlignedBB &box = terrainTiles[i][j].collisionBox;
-                if (!box.intersects(bbY)) continue;
-                float xDiff = (box.getWidth() + bbY.getWidth())
-                              - std::max(bbY.maxX - box.minX, box.maxX - bbY.minX);
-                float yDiff = (box.getHeight() + bbY.getHeight())
-                              - std::max(bbY.maxY - box.minY, box.maxY - bbY.minY);
-                if (xDiff < yDiff) continue; // wall — already handled by X pass
-                float sign = (bbY.getCenter().y >= box.getCenter().y) ? 1.0f : -1.0f;
-                float correction = sign * (yDiff - eps);
-                bbY.translate({0.0f, correction});
-                dy += correction;
-                entity->movementVec.y = 0.0f;
-                if (correction > 0.0f)
-                    entity->onGround = true;
-            }
-        }
-
-        if (entity->pos().y + dy < -1){
+        if (entity->pos().y + dy < -1) {
             entity->moveTo(entity->pos().x + dx, -1);
         } else {
             entity->moveTo(entity->pos().x + dx, entity->pos().y + dy);
         }
     }
+}
+
+void PhysicsEngine::resolveCollision(Entity* entity, float& dx, float& dy) {
+
+    int minX, minY, maxX, maxY;
+    if (dx > 0){
+        minX = (int)std::floor(entity->collisionBB.minX / tileScale);
+        maxX = (int)std::floor((entity->collisionBB.maxX + dx) / tileScale);
+    } else {
+        minX = (int)std::floor((entity->collisionBB.minX + dx) / tileScale);
+        maxX = (int)std::floor(entity->collisionBB.maxX / tileScale);
+    }
+
+    if (dy > 0){
+        maxY = (int)std::floor(entity->collisionBB.minY / tileScale);
+        minY = (int)std::floor((entity->collisionBB.maxY + dy) / tileScale);
+    } else {
+        maxY = (int)std::floor((entity->collisionBB.minY + dy) / tileScale);
+        minY = (int)std::floor(entity->collisionBB.maxY / tileScale);
+    }
+
+    // Row 0 is at the top of the level (y = 1), while world y grows upwards
+    minY = std::max(rowCount / 2 - 1 - minY, 0);
+    maxY = std::min(rowCount / 2 - 1 - maxY, rowCount - 1);
+    minX = std::max(minX, 0);
+    maxX = std::min(maxX, columnCount - 1);
+
+    // X pass
+    AxisAlignedBB bbX = entity->collisionBB;
+    bbX.translate({dx, 0.0f});
+    for (int i = minY; i <= maxY; i++) {
+        for (int j = minX; j <= maxX; j++) {
+            AxisAlignedBB &box = terrainTiles[i][j].collisionBox;
+            if (!box.intersects(bbX)) continue;
+            float xDiff = (box.getWidth() + bbX.getWidth())
+                          - std::max(bbX.maxX - box.minX, box.maxX - bbX.minX);
+            float yDiff = (box.getHeight() + bbX.getHeight())
+                          - std::max(bbX.maxY - box.minY, box.maxY - bbX.minY);
+            if (xDiff >= yDiff) continue; // floor/ceiling — defer to Y pass
+            float sign = (bbX.getCenter().x >= box.getCenter().x) ? 1.0f : -1.0f;
+            float correction = sign * (xDiff - eps);
+            bbX.translate({correction, 0.0f});
+            dx += correction;
+            entity->movementVec.x = 0.0f;
+        }
+    }
+
+    // Y pass
+    AxisAlignedBB bbY = bbX;
+    bbY.translate({0.0f, dy});
+    for (int i = minY; i <= maxY; i++) {
+        for (int j = minX; j <= maxX; j++) {
+            AxisAlignedBB &box = terrainTiles[i][j].collisionBox;
+            if (!box.intersects(bbY)) continue;
+            float xDiff = (box.getWidth() + bbY.getWidth())
+                          - std::max(bbY.maxX - box.minX, box.maxX - bbY.minX);
+            float yDiff = (box.getHeight() + bbY.getHeight())
+                          - std::max(bbY.maxY - box.minY, box.maxY - bbY.minY);
+            if (xDiff < yDiff) continue; // wall — already handled by X pass
+            float sign = (bbY.getCenter().y >= box.getCenter().y) ? 1.0f : -1.0f;
+            float correction = sign * (yDiff - eps);
+            bbY.translate({0.0f, correction});
+            dy += correction;
+            entity->movementVec.y = 0.0f;
+            if (correction > 0.0f)
+                entity->onGround = true;
+        }
+    }
+
 }
 
 void PhysicsEngine::registerEntity(Entity *entity) {
@@ -120,6 +128,11 @@ void PhysicsEngine::removeEntity(Entity *entity) {
 
 void PhysicsEngine::registerTerrainTiles(std::vector<std::vector<TileInstance>>& terrainTiles_) {
     this->terrainTiles = terrainTiles_;
+
+    // Level is always 2 units tall (see LevelLoader), so tile size follows from the number of rows
+    rowCount = (int)terrainTiles.size();
+    columnCount = rowCount > 0 ? (int)terrainTiles[0].size() : 0;
+    tileScale = rowCount > 0 ? 2.0f / (float)rowCount : 1.0f;
 
     terrainCollisionBoxes.clear();
     terrainCollisionBoxes.reserve(1024);

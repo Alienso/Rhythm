@@ -6,7 +6,7 @@
 #include "reference/Global.h"
 #include "physics/RayTrace.h"
 
-Player::Player() : EntityLiving(Textures::BIKER) {
+Player::Player() : EntityLiving(Textures::PLAYER) {
 
     Global::physicsEngine->registerEntity(this);
     Global::player = this;

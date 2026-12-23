@@ -30,7 +30,12 @@ private:
     std::vector<AxisAlignedBB> terrainCollisionBoxes; //This one is for path tracing (projectiles)
     std::vector<std::vector<TileInstance>> terrainTiles; //This one is for collisions (optimization)
 
+    int rowCount = 0;
+    int columnCount = 0;
+    float tileScale = 1.0f;
+
     static void limitEntitySpeed(Entity *entity);
+    void resolveCollision(Entity* entity, float& dx, float& dy);
 };
 
 
