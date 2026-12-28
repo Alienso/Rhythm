@@ -172,3 +172,4 @@ IDEA.txt
 cmake-build-debug/**
 vcpkg_installed/**
 resource/**
+imgui.ini

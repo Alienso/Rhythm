@@ -95,10 +95,5 @@ if (UNIX)
     target_link_libraries(Rhythm glad::glad imgui::imgui glfw GL X11 pthread portaudio)
 endif(UNIX)
 
-add_custom_command(TARGET Rhythm PRE_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${PROJECT_SOURCE_DIR}/shader $<TARGET_FILE_DIR:Rhythm>/shader)
-
-add_custom_command(TARGET Rhythm PRE_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${PROJECT_SOURCE_DIR}/resource $<TARGET_FILE_DIR:Rhythm>/resource)
+#Game reads resource and shader folders directly from the project, so they don't have to be copied on every build
+set_source_files_properties(main.cpp PROPERTIES COMPILE_DEFINITIONS "PROJECT_ROOT=\"${PROJECT_SOURCE_DIR}\"")
