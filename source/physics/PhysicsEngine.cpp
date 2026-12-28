@@ -9,6 +9,7 @@
 #include <cmath>
 
 static constexpr float eps = 0.000001f;
+static constexpr float maxStepInTiles = 0.4f; // Has to be less than half of the narrowest entity's width
 
 PhysicsEngine::PhysicsEngine() {
     Global::physicsEngine = this;
@@ -30,15 +31,23 @@ void PhysicsEngine::onUpdate(float deltaTime) {
 
         entity->previousPos = entity->pos();
 
-        float dx = entity->movementVec.x * entity->speedModifier * deltaTime;
-        float dy = entity->movementVec.y * deltaTime;
+        // Move in small steps. If entity moves too deep into a tile at once, floors get mistaken for walls and it falls through
+        float distance = std::max(std::abs(entity->movementVec.x * entity->speedModifier), std::abs(entity->movementVec.y)) * deltaTime;
+        int steps = std::max((int)std::ceil(distance / (tileScale * maxStepInTiles)), 1);
+        float stepTime = deltaTime / (float)steps;
 
-        resolveCollision(entity, dx, dy);
+        for (int i = 0; i < steps; i++) {
+            // movementVec is read again every step, since collision clears it
+            float dx = entity->movementVec.x * entity->speedModifier * stepTime;
+            float dy = entity->movementVec.y * stepTime;
 
-        if (entity->pos().y + dy < -1) {
-            entity->moveTo(entity->pos().x + dx, -1);
-        } else {
-            entity->moveTo(entity->pos().x + dx, entity->pos().y + dy);
+            resolveCollision(entity, dx, dy);
+
+            if (entity->pos().y + dy < -1) {
+                entity->moveTo(entity->pos().x + dx, -1);
+            } else {
+                entity->moveTo(entity->pos().x + dx, entity->pos().y + dy);
+            }
         }
     }
 }

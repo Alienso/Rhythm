@@ -13,29 +13,22 @@ AffineTransformations Particle::getDefaultTransformations() const {
     return affineTransformations;
 }
 
-ParticleInstance::ParticleInstance(Particle *particle, AffineTransformations& trans, float lifeTime) : Sprite(particle->texture), particle(particle) {
-    if (lifeTime > 0)
-        this->lifetime = lifeTime;
-    else this->lifetime = particle->lifetime;
-
-    translate = trans.translation;
-    rotation = trans.rotation;
-    scale = trans.scale;
-
-    stateMachine = SpriteStateMachine(1, particle->animationStates); //TODO depending on animation states and lifetime, increase or decrease animation speed
-    stateMachine.setTexturesCount({particle->animationStates});
+ParticleInstance::ParticleInstance(Particle *particle, AffineTransformations& trans, float lifeTime) : Sprite(particle->texture) {
+    revive(particle, trans, lifeTime);
 }
 
-void ParticleInstance::revive(Particle *particle, AffineTransformations& trans, float lifeTime) { //TODO this will not work if Particle type changes
+void ParticleInstance::revive(Particle *particle, AffineTransformations& trans, float lifeTime) {
     this->particle = particle;
-    if (lifeTime > 0)
-        this->lifetime = lifeTime;
-    else
-        this->lifetime = particle->lifetime;
+    texture = particle->texture;
+    lifetime = lifeTime > 0 ? lifeTime : particle->lifetime;
 
     translate = trans.translation;
     rotation = trans.rotation;
     scale = trans.scale;
+
+    //Plays once, over the whole lifetime
+    stateMachine = SpriteStateMachine(1, particle->animationStates);
+    stateMachine.setClips({{0, particle->animationStates, lifetime, false}});
 }
 
 void ParticleInstance::onUpdate(float deltaTime) {

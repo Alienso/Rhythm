@@ -7,6 +7,11 @@
 #include "reference/Global.h"
 #include "level/Level.h"
 
+#include <algorithm>
+#include <cmath>
+
+static constexpr float fadeOutDuration = 0.35f; //For entities without a death animation
+
 EntityLiving::EntityLiving(Texture *texture) : Entity(texture) {
 
 }
@@ -23,12 +28,25 @@ EntityLiving::~EntityLiving() {
 
 void EntityLiving::onUpdate(float deltaTime) {
 
-    if (!isAlive)
+    flashTime = std::max(flashTime - deltaTime, 0.0f);
+    sprite.tint.a = flashTime > 0 ? 0.85f : 0.0f;
+
+    if (!isAlive) {
+        despawnTime -= deltaTime;
+        if (commonStates[STATE_DEATH] == NO_STATE)
+            sprite.alpha = std::max(despawnTime / fadeOutDuration, 0.0f);
         return;
+    }
 
     invincibilityTime-=deltaTime;
     if (invincibilityTime < 0)
         invincibilityTime = 0;
+
+    if (staggerTime > 0) {
+        staggerTime -= deltaTime;
+        movementVec.x *= std::exp(-8.0f * deltaTime);
+        return;
+    }
 
     updateAiTasks(deltaTime);
 }
@@ -49,7 +67,8 @@ void EntityLiving::updateAiTasks(float deltaTime) {
         }
     }
 
-    assert(currentTask != nullptr);
+    if (currentTask == nullptr)
+        return;
 
     if (currentTask->shouldContinueExecuting()){
         currentTask->updateTask(deltaTime);
@@ -59,21 +78,38 @@ void EntityLiving::updateAiTasks(float deltaTime) {
     }
 }
 
-void EntityLiving::damage(int amount, BeatOffsetType* beatOffset) {
+bool EntityLiving::damage(int amount, BeatOffsetType* beatOffset, bool ignoreInvincibility) {
 
-    if (invincibilityTime > 0)
-        return;
+    if (!isAlive || (invincibilityTime > 0 && !ignoreInvincibility))
+        return false;
 
     health -= amount * Global::player->getCurrentRhythmMultiplier()->damageMultiplier * beatOffset->damageMultiplier;
-    sprite.stateMachine.changeState(commonStates[STATE_HURT]);
     invincibilityTime = 0.5f;
-    if (health <= 0) {
-        if (isAlive){
-            sprite.stateMachine.changeState(STATE_DEATH);
-            Global::entityManger->scheduleDeSpawn(this, 0);
-            Level::increaseScore(scoreValue, beatOffset->scoreMultiplier);
-        }
-        health = 0;
-        isAlive = false;
+    flashTime = 0.08f;
+
+    if (health > 0) {
+        playCommonState(STATE_HURT);
+        return true;
     }
+
+    health = 0;
+    isAlive = false;
+    movementVec.x = 0;
+    playCommonState(STATE_DEATH);
+    despawnTime = commonStates[STATE_DEATH] == NO_STATE ? fadeOutDuration : sprite.stateMachine.getDuration(commonStates[STATE_DEATH]);
+    Global::entityManger->scheduleDeSpawn(this, despawnTime);
+    Level::increaseScore(scoreValue, beatOffset->scoreMultiplier);
+    return true;
+}
+
+void EntityLiving::knockback(float strength) {
+    if (!isAlive || staggerImmune)
+        return;
+    movementVec.x = strength;
+    staggerTime = 0.25f;
+}
+
+void EntityLiving::playCommonState(CommonEntityStates state) {
+    if (commonStates[state] != NO_STATE)
+        sprite.stateMachine.changeState(commonStates[state]);
 }

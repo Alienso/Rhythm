@@ -6,6 +6,7 @@
 
 #include "stb_image.h"
 #include "Rhythm.h"
+#include "reference/GameClock.h"
 
 #include "glad/glad.h"
 #include "GLFW/glfw3.h"
@@ -103,12 +104,14 @@ void Rhythm::renderImGui(){
     ImGui::Begin("Hello, world!");
 
     ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
-    //ImGui::SliderFloat("AnimationSpeed", (float*)&Global::player->stateMachine.animationSpeed, 0, 1);
     ImGui::Text("Score: %d", Level::score);
     ImGui::Text("Player Pos: %.2f %.2f", entityManager->player.pos().x, entityManager->player.pos().y);
     ImGui::Text("Mouse Pos: %.2f %.2f", inputHandler->previousCursorPos.x, inputHandler->previousCursorPos.y);
     //ImGui::Text("Player BB: minX: %.2f, maxX: %.2f, minY: %.2f, maxY: %.2f", entityManager->player.collisionBB.minX, entityManager->player.collisionBB.maxX, entityManager->player.collisionBB.minY, entityManager->player.collisionBB.maxY);
     ImGui::Text("OnGround: %d", Global::player->onGround);
+
+    WeaponBase* weapon = Global::player->currentWeapon;
+    ImGui::Text("Ammo: %u/%u%s", weapon->getAmmo(), weapon->getMagazineSize(), weapon->isReloading() ? " reloading" : "");
 
     if (ImGui::Button("Seek+"))
         soundEngine->seek(10);
@@ -176,7 +179,8 @@ void Rhythm::mainLoop() {
         glfwPollEvents();
 
         auto now = (float)glfwGetTime();
-        float diff = now - lastTime;
+        float realDiff = now - lastTime;
+        float diff = GameClock::tick(realDiff);
 
         inputHandler->processKeyboardInput(diff);
         inputHandler->processMouseClickInput();
@@ -184,7 +188,7 @@ void Rhythm::mainLoop() {
 
         BeatManager::onUpdate();
         physicsEngine->onUpdate(diff);
-        soundEngine->onUpdate(diff);
+        soundEngine->onUpdate(realDiff);
         particleManager->onUpdate(diff);
         entityManager->onUpdate(diff);
         level->onUpdate(diff);

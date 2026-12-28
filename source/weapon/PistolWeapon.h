@@ -7,24 +7,18 @@
 
 
 #include "WeaponBase.h"
-#include "render/sprite/Sprite.h"
-#include "reference/Reference.h"
-#include "entity/Entity.h"
 
 class PistolWeapon : public WeaponBase {
 public:
     PistolWeapon();
-    ~PistolWeapon() override;
-
-    RayTraceResult onAttack(BeatOffsetType* beatOffset) override;
 
     void onRender() const override;
-    void onUpdate(float deltaTime, glm::vec2 &playerPos) override;
+    void onUpdate(float deltaTime, const glm::vec2& shoulderPos) override;
 
     [[nodiscard]] Sound* getShootSound() const override;
 
 private:
-    Entity mist{Textures::MIST};
+    Sprite mist;
 };
 
 

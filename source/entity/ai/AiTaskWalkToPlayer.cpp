@@ -10,7 +10,7 @@ AiTaskWalkToPlayer::AiTaskWalkToPlayer(EntityLiving *entity) : entity(entity) {
 }
 
 bool AiTaskWalkToPlayer::shouldExecute() {
-    return true;
+    return shouldContinueExecuting();
 }
 
 bool AiTaskWalkToPlayer::shouldContinueExecuting() {
@@ -18,15 +18,17 @@ bool AiTaskWalkToPlayer::shouldContinueExecuting() {
 }
 
 void AiTaskWalkToPlayer::startExecuting() {
-    entity->sprite.stateMachine.changeState(2); //TODO
+    entity->playCommonState(STATE_MOVE);
 }
 
 void AiTaskWalkToPlayer::resetTask() {
-    entity->sprite.stateMachine.changeState(0); //TODO
+    entity->movementVec.x = 0;
+    entity->playCommonState(STATE_IDLE);
 }
 
 void AiTaskWalkToPlayer::updateTask(float deltaTime) {
     float direction = Global::player->pos().x > entity->pos().x ? 1.0f : -1.0f;
     entity->movementVec.x = direction;
+    entity->playCommonState(STATE_MOVE);
     entity->sprite.invertTex = direction > 0;
 }

@@ -3,12 +3,13 @@
 //
 
 #include <cassert>
+#include <cmath>
 #include <GLFW/glfw3.h>
 #include "BeatManager.h"
 
 void BeatManager::buildBeatFrames(SoundInstance *soundInstance_) {
     soundInstance = soundInstance_;
-    currentFramIndex = 0;
+    currentFrameIndex = 0;
 
     long soundFramesPerSecond = soundInstance_->getSampleRate() * soundInstance_->getNumberOfChannels();
     int soundFramesPerBeat = soundFramesPerSecond * 60 / soundInstance_->getBpm();
@@ -33,17 +34,34 @@ void BeatManager::buildBeatFrames(SoundInstance *soundInstance_) {
 void BeatManager::onUpdate() {
     float currentSecond = soundInstance->getOffset() / soundInstance->getNumberOfChannels() * 1.0f / soundInstance->getSampleRate();
 
-    if (currentSecond > beatFrames[currentFramIndex].end) {
-        if ((size_t)currentFramIndex < beatFrames.size() - 1){
-            currentFramIndex++;
+    if (currentSecond > beatFrames[currentFrameIndex].end) {
+        if ((size_t)currentFrameIndex < beatFrames.size() - 1){
+            currentFrameIndex++;
         }
     }
 }
 
 BeatTimeFrame &BeatManager::getCurrentFrame() {
-    return beatFrames[currentFramIndex];
+    return beatFrames[currentFrameIndex];
 }
 
 float BeatManager::getCurrentOffset() {
     return abs(getCurrentFrame().middle - soundInstance->getCurrentRuntime());
+}
+
+float BeatManager::getSecondsPerBeat() {
+    if (beatFrames.empty())
+        return 0.5f;
+    return getCurrentFrame().end - getCurrentFrame().begin;
+}
+
+float BeatManager::getCurrentBeat() {
+    if (beatFrames.empty())
+        return 0.0f;
+    return (float)currentFrameIndex + (soundInstance->getCurrentRuntime() - getCurrentFrame().middle) / getSecondsPerBeat();
+}
+
+float BeatManager::getTimeToBeat(int count) {
+    float beats = getCurrentBeat();
+    return (std::floor(beats) + (float)count - beats) * getSecondsPerBeat();
 }

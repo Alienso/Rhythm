@@ -13,6 +13,7 @@
 #include "render/sprite/Particle.h"
 #include "level/Tile.h"
 #include "weapon/WeaponBase.h"
+#include "weapon/MeleeWeapon.h"
 
 class Textures{
 public:
@@ -21,10 +22,14 @@ public:
     static inline Texture* PLAYER;
     static inline Texture* CURSOR;
     static inline Texture* PISTOL;
+    static inline Texture* SHOTGUN;
+    static inline Texture* CLEAVER;
     static inline Texture* MIST;
     static inline Texture* MULTIPLIER_FRAME;
     static inline Texture* FLAME_CIRCLE;
-    static inline Texture* PARTICLE_GUNSHOT;
+    static inline Texture* PARTICLE_TRACER;
+    static inline Texture* PARTICLE_MUZZLE_FLASH;
+    static inline Texture* PARTICLE_IMPACT;
     static inline Texture* NIGHTMARE;
     static inline Texture* COLLISION_BOX;
 
@@ -56,7 +61,9 @@ public:
 
 class Particles{
 public:
-    static inline Particle* REVOLVER_SHOOT;
+    static inline Particle* TRACER;
+    static inline Particle* MUZZLE_FLASH;
+    static inline Particle* IMPACT;
 };
 
 class Tiles{
@@ -69,6 +76,8 @@ public:
 class Weapons{
 public:
     static inline WeaponBase* PISTOL;
+    static inline WeaponBase* SHOTGUN;
+    static inline MeleeWeapon* CLEAVER;
 };
 
 #endif //RHYTHM_ASSETS_H

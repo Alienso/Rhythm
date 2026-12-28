@@ -4,28 +4,57 @@
 
 #include "WeaponBase.h"
 #include "reference/Global.h"
+#include "physics/RayTrace.h"
+#include "manager/BeatManager.h"
+#include "reference/Configuration.h"
 
-WeaponBase::WeaponBase(Texture *texture) : sprite(texture) {
+#include <cmath>
 
+static constexpr float muzzleDistance = 0.092f; //From the shoulder, 22 pixels
+static constexpr float perfectReloadAnimationTime = 0.15f; //How fast the rest of the reload is played after a perfect one
+
+WeaponBase::WeaponBase(Texture *texture, unsigned int magazineSize) : magazineSize(magazineSize), ammo(magazineSize), sprite(texture) {
+    sprite.scale = {0.1, 0.1};
+    sprite.stateMachine = SpriteStateMachine(WEAPON_STATE_COUNT, 6);
+    sprite.stateMachine.setClips({
+        {WEAPON_IDLE,   1, 1.0f},
+        {WEAPON_FIRE,   4, 0.18f, false},
+        {WEAPON_RELOAD, 6, 2.0f,  false, true},
+    });
 }
 
 WeaponBase::~WeaponBase() {
 
 }
 
-void WeaponBase::onUpdate(float deltaTime, glm::vec2& playerPos) {
-    sprite.translate = {playerPos.x, playerPos.y + 0.1};
-    sprite.rotation = std::atan2(Global::cursor->translate.y - (sprite.translate.y - Global::camera->getOffset().y),
-                                 Global::cursor->translate.x - (sprite.translate.x - Global::camera->getOffset().x));
+void WeaponBase::onUpdate(float deltaTime, const glm::vec2& shoulderPos) {
+    shoulder = shoulderPos;
+    glm::vec2 aim = Global::cursor->translate + Global::camera->getOffset() - shoulder;
+    sprite.rotation = std::atan2(aim.y, aim.x);
+    sprite.scale.y = aim.x < 0 ? -std::abs(sprite.scale.y) : std::abs(sprite.scale.y); //So the gun is not upside down when aiming left
+
+    currentRecoil *= std::exp(-14.0f * deltaTime);
+    sprite.translate = shoulder - glm::vec2{std::cos(sprite.rotation), std::sin(sprite.rotation)} * currentRecoil;
 
     if (attackCD > 0){
         attackCD-=deltaTime;
     }
+
+    if (sprite.stateMachine.isFinished()) {
+        if (isReloading())
+            ammo = magazineSize;
+        sprite.stateMachine.changeState(WEAPON_IDLE);
+    }
+    if (ammo == 0 && sprite.stateMachine.getState() == WEAPON_IDLE)
+        startReload();
 }
 
-RayTraceResult WeaponBase::onAttack(BeatOffsetType* beatOffset) {
+void WeaponBase::onAttack(BeatOffsetType* beatOffset) {
 
     attackCD = baseAttackCD;
+    ammo--;
+    currentRecoil = recoil;
+    sprite.stateMachine.restart(WEAPON_FIRE);
 
     //TODO update this so weapon is always heard, but when beat offset is miss, BEAT_MISS sound is also played
     if (beatOffset == BeatOffsetType::MISS) {
@@ -36,14 +65,93 @@ RayTraceResult WeaponBase::onAttack(BeatOffsetType* beatOffset) {
         Global::soundEngine->play(getShootSound(), soundStrength);
     }
 
-    RayTraceResult rayTraceResult = RayTracer::rayTrace(sprite.translate, Global::cursor->translate + Global::camera->getOffset());
+    glm::vec2 direction = {std::cos(sprite.rotation), std::sin(sprite.rotation)};
+    AffineTransformations flash = Particles::MUZZLE_FLASH->getDefaultTransformations();
+    flash.translation = shoulder + direction * (muzzleDistance + flash.scale.x * 0.7f); //Flash starts at the left edge of its frame
+    flash.rotation = sprite.rotation;
+    Global::particleManager->spawnParticle(Particles::MUZZLE_FLASH, flash);
 
-    if (rayTraceResult.hitType == HIT_TYPE_ENTITY) {
-        rayTraceResult.entityHit->damage(damage, beatOffset);
-        Global::player->adjustComboPoints(comboPointsIncrease * beatOffset->comboMultiplier);
+    //Pellets that hit the same entity are added up, because it is invincible for a while after each hit
+    std::vector<std::pair<EntityLiving*, int>> hits;
+    for (unsigned int i = 0; i < pelletCount; i++) {
+        float offset = pelletCount > 1 ? (float)i / (float)(pelletCount - 1) - 0.5f : 0.0f;
+        shootPellet(sprite.rotation + offset * spread, hits);
     }
 
-    return rayTraceResult;
+    for (auto& [entity, pellets] : hits) {
+        if (entity->damage(damage * pellets, beatOffset) && knockback > 0)
+            entity->knockback(direction.x > 0 ? knockback : -knockback);
+    }
+    if (!hits.empty())
+        Global::player->adjustComboPoints(comboPointsIncrease * beatOffset->comboMultiplier);
+}
+
+void WeaponBase::shootPellet(float angle, std::vector<std::pair<EntityLiving*, int>>& hits) const {
+    glm::vec2 direction = {std::cos(angle), std::sin(angle)};
+
+    //Shoot from the shoulder and not from the muzzle, since muzzle can be inside a wall
+    RayTraceResult result = RayTracer::rayTrace(shoulder, shoulder + direction);
+    float distance = result.hitType == HIT_TYPE_MISS ? 4.0f : result.distance;
+
+    if (distance > muzzleDistance) {
+        AffineTransformations tracer = Particles::TRACER->getDefaultTransformations();
+        tracer.translation = shoulder + direction * (muzzleDistance + distance) / 2.0f;
+        tracer.rotation = angle - glm::pi<float>() / 2.0f;
+        tracer.scale = {tracerWidth, (distance - muzzleDistance) / 2.0f};
+        Global::particleManager->spawnParticle(Particles::TRACER, tracer);
+    }
+
+    if (result.hitType == HIT_TYPE_MISS)
+        return;
+
+    AffineTransformations spark = Particles::IMPACT->getDefaultTransformations();
+    spark.translation = result.hitPoint;
+    Global::particleManager->spawnParticle(Particles::IMPACT, spark);
+
+    if (result.hitType == HIT_TYPE_ENTITY) {
+        for (auto& hit : hits) {
+            if (hit.first == result.entityHit) {
+                hit.second++;
+                return;
+            }
+        }
+        hits.emplace_back(result.entityHit, 1);
+    }
+}
+
+void WeaponBase::onReloadPressed() {
+    if (!isReloading()) {
+        startReload();
+        return;
+    }
+    if (reloadAttemptUsed)
+        return;
+    reloadAttemptUsed = true;
+
+    float offset = std::abs(BeatManager::getCurrentBeat() - perfectReloadBeat) * BeatManager::getSecondsPerBeat();
+    if (BeatOffsetType::from(offset) != BeatOffsetType::MISS) {
+        ammo = magazineSize; //Can shoot right away, rest of the animation is only visual
+        sprite.stateMachine.setTimeLeft(perfectReloadAnimationTime);
+    } else {
+        sprite.stateMachine.setTimeLeft(sprite.stateMachine.getTimeLeft() + BeatManager::getSecondsPerBeat());
+    }
+}
+
+void WeaponBase::startReload() {
+    if (isReloading() || ammo == magazineSize)
+        return;
+    reloadAttemptUsed = false;
+
+    //If started slightly before a beat, that beat counts as the current one and not as the next
+    float beat = BeatManager::getCurrentBeat();
+    perfectReloadBeat = std::floor(beat + Configuration::allowedBeatOffsetGood / BeatManager::getSecondsPerBeat()) + 1.0f;
+
+    //Without the second press it finishes one beat after the perfect one
+    sprite.stateMachine.restart(WEAPON_RELOAD, (perfectReloadBeat + 1.0f - beat) * BeatManager::getSecondsPerBeat());
+}
+
+void WeaponBase::onUnequip() {
+    sprite.stateMachine.restart(WEAPON_IDLE); //Reload is lost
 }
 
 void WeaponBase::onRender() const {
@@ -51,5 +159,17 @@ void WeaponBase::onRender() const {
 }
 
 bool WeaponBase::canAttack() const {
-    return attackCD <= 0;
+    return attackCD <= 0 && ammo > 0 && !isReloading();
+}
+
+bool WeaponBase::isReloading() const {
+    return sprite.stateMachine.getState() == WEAPON_RELOAD && ammo < magazineSize; //After a perfect reload only the animation is left
+}
+
+unsigned int WeaponBase::getAmmo() const {
+    return ammo;
+}
+
+unsigned int WeaponBase::getMagazineSize() const {
+    return magazineSize;
 }

@@ -1,0 +1,14 @@
+Level has 4 layers:
+    1) Background, parallax
+    2) Background sprites, no collision
+    3) Middle, sprites and collisions
+    4) Front, parallax
+
+Level itself. How is data stored, which format? Level editor?
+
+Optimize collisions, BVH? Greedy mesh static tiles.
+Moving tiles? Tiles with different size > 1?
+
+onBeat()
+main Menu
+scripted events?

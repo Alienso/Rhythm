@@ -46,6 +46,7 @@ add_executable(Rhythm main.cpp
         source/render/Shader.cpp source/render/Shader.h
 
         source/Rhythm.cpp source/Rhythm.h
+        source/reference/GameClock.h
         source/reference/Global.h source/manager/AssetManager.h
         source/level/Level.cpp source/level/Level.h
         source/reference/Configuration.cpp source/reference/Configuration.h
@@ -75,6 +76,8 @@ add_executable(Rhythm main.cpp
         source/physics/RayTrace.cpp source/physics/RayTrace.h
         source/weapon/WeaponBase.cpp source/weapon/WeaponBase.h
         source/weapon/PistolWeapon.cpp source/weapon/PistolWeapon.h
+        source/weapon/ShotgunWeapon.cpp source/weapon/ShotgunWeapon.h
+        source/weapon/MeleeWeapon.cpp source/weapon/MeleeWeapon.h
         source/sound/BeatOffsetType.cpp source/sound/BeatOffsetType.h
         source/level/Tile.cpp source/level/Tile.h
         source/Camera.cpp source/Camera.h

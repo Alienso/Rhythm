@@ -15,6 +15,11 @@ float Configuration::mouseSensitivity = 1.0f;
 float Configuration::jumpStrength = 3.5f;
 float Configuration::jumpBounciness = 3.0f;
 
+//Dash
+float Configuration::dashStrength = 3.0f;
+float Configuration::dashDuration = 0.16f;
+float Configuration::dashCooldown = 0.45f;
+
 //Sound
 float Configuration::masterVolume = 1.0f;
 

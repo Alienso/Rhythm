@@ -4,23 +4,29 @@
 
 #include "Rhythm.h"
 #include "Reference.h"
+#include "weapon/PistolWeapon.h"
+#include "weapon/ShotgunWeapon.h"
 #include "glad/glad.h"
 
 static void initTextures(AssetManager<Texture>& textureManager) {
     Textures::BLANK = textureManager.createAsset("resource/texture/blank.png", GL_RGBA);
     Textures::BACKGROUND = textureManager.createAsset("resource/texture/background/SpaceBackgroundHD.png", GL_RGBA);
 
-    Textures::PLAYER = textureManager.createAsset("resource/texture/character/Penitent/Penitent.png", GL_RGBA);
+    Textures::PLAYER = textureManager.createAsset("resource/texture/character/Penitent/Penitent_layered.png", GL_RGBA);
     Textures::NIGHTMARE = textureManager.createAsset("resource/texture/entity/Nightmare.png", GL_RGBA);
 
     Textures::CURSOR = textureManager.createAsset("resource/texture/ui/cursor_white.png", GL_RGBA);
     Textures::MULTIPLIER_FRAME = textureManager.createAsset( "resource/texture/ui/multiplier_frame.png", GL_RGBA);
     Textures::COLLISION_BOX = textureManager.createAsset("resource/texture/ui/collision_box.png", GL_RGBA);
 
-    Textures::PISTOL = textureManager.createAsset("resource/texture/weapon/pistol_rotated.png", GL_RGBA);
+    Textures::PISTOL = textureManager.createAsset("resource/texture/weapon/held/revolver.png", GL_RGBA);
+    Textures::SHOTGUN = textureManager.createAsset("resource/texture/weapon/held/shotgun.png", GL_RGBA);
+    Textures::CLEAVER = textureManager.createAsset("resource/texture/weapon/held/soul_cleaver.png", GL_RGBA);
 
     Textures::MIST = textureManager.createAsset("resource/texture/particle/mist64.png", GL_RGBA);
-    Textures::PARTICLE_GUNSHOT = textureManager.createAsset("resource/texture/particle/gunshot2.png", GL_RGBA);
+    Textures::PARTICLE_TRACER = textureManager.createAsset("resource/texture/particle/tracer_ember.png", GL_RGBA);
+    Textures::PARTICLE_MUZZLE_FLASH = textureManager.createAsset("resource/texture/particle/muzzle_flash.png", GL_RGBA);
+    Textures::PARTICLE_IMPACT = textureManager.createAsset("resource/texture/particle/impact_spark.png", GL_RGBA);
     Textures::FLAME_CIRCLE = textureManager.createAsset("resource/texture/particle/flame_circle.png", GL_RGBA);
 
     Textures::BRICK_TILE = textureManager.createAsset("resource/texture/tile/stone_brick.png", GL_RGBA);
@@ -48,8 +54,12 @@ static void initSounds(AssetManager<Sound>& soundManager){
 }
 
 static void initParticles() {
-    AffineTransformations trans({0,0}, {0.05,0.05}, glm::pi<float>()/4.0);
-    Particles::REVOLVER_SHOOT = new Particle(Textures::PARTICLE_GUNSHOT, 5, trans, 0.025);
+    AffineTransformations tracer({0,0}, {0.05,0.05}, 0);
+    Particles::TRACER = new Particle(Textures::PARTICLE_TRACER, 5, tracer, 0.1);
+    AffineTransformations flash({0,0}, {0.06,0.06}, 0);
+    Particles::MUZZLE_FLASH = new Particle(Textures::PARTICLE_MUZZLE_FLASH, 5, flash, 0.1);
+    AffineTransformations impact({0,0}, {0.05,0.05}, 0);
+    Particles::IMPACT = new Particle(Textures::PARTICLE_IMPACT, 6, impact, 0.2);
 }
 
 static void initTiles(AssetManager<Tile>& tileManager){
@@ -62,6 +72,8 @@ static void initTiles(AssetManager<Tile>& tileManager){
 // Maybe create weapon manager and particle manager?
 void Rhythm::initWeapons(){
     Weapons::PISTOL = new PistolWeapon();
+    Weapons::SHOTGUN = new ShotgunWeapon();
+    Weapons::CLEAVER = new MeleeWeapon(Textures::CLEAVER);
 }
 
 void Rhythm::initAssets(){

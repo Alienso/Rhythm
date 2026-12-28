@@ -20,6 +20,11 @@ public:
     static float jumpStrength;
     static float jumpBounciness;
 
+    //Dash
+    static float dashStrength;
+    static float dashDuration; //in seconds
+    static float dashCooldown; //in seconds, counted from the start of the dash
+
     //Sound
     static float masterVolume;
 
