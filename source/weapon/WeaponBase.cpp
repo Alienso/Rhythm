@@ -36,17 +36,21 @@ void WeaponBase::onUpdate(float deltaTime, const glm::vec2& shoulderPos) {
     currentRecoil *= std::exp(-14.0f * deltaTime);
     sprite.translate = shoulder - glm::vec2{std::cos(sprite.rotation), std::sin(sprite.rotation)} * currentRecoil;
 
-    if (attackCD > 0){
+    if (attackCD > 0) {
         attackCD-=deltaTime;
+    }
+
+    //Count-in on the locked beat, so the player can hear when to press
+    if (isReloading() && !reloadCuePlayed && BeatManager::getCurrentBeat() >= perfectReloadBeat - 1.0f) {
+        reloadCuePlayed = true;
+        //Global::soundEngine->play(Sounds::RELOAD_CUE, 0.3f);
     }
 
     if (sprite.stateMachine.isFinished()) {
         if (isReloading())
-            ammo = magazineSize;
+            finishReload();
         sprite.stateMachine.changeState(WEAPON_IDLE);
     }
-    if (ammo == 0 && sprite.stateMachine.getState() == WEAPON_IDLE)
-        startReload();
 }
 
 void WeaponBase::onAttack(BeatOffsetType* beatOffset) {
@@ -59,7 +63,7 @@ void WeaponBase::onAttack(BeatOffsetType* beatOffset) {
     //TODO update this so weapon is always heard, but when beat offset is miss, BEAT_MISS sound is also played
     if (beatOffset == BeatOffsetType::MISS) {
         //Global::soundEngine->play(Sounds::BEAT_MISS);
-        Global::soundEngine->play(Sounds::REVOLVER_SHOOT_WEAK, soundStrength * 0.25f);
+        Global::soundEngine->play(Sounds::REVOLVER_SHOOT_WEAK, weakSoundStrength);
         Global::player->adjustComboPoints(-comboPointsIncrease);
     } else {
         Global::soundEngine->play(getShootSound(), soundStrength);
@@ -126,28 +130,40 @@ void WeaponBase::onReloadPressed() {
     }
     if (reloadAttemptUsed)
         return;
+
+    //Negative before the beat. Presses up to and including the beat before the perfect one are ignored
+    float offset = (BeatManager::getCurrentBeat() - perfectReloadBeat) * BeatManager::getSecondsPerBeat();
+    if (offset < Configuration::allowedBeatOffsetGood - BeatManager::getSecondsPerBeat())
+        return;
     reloadAttemptUsed = true;
 
-    float offset = std::abs(BeatManager::getCurrentBeat() - perfectReloadBeat) * BeatManager::getSecondsPerBeat();
-    if (BeatOffsetType::from(offset) != BeatOffsetType::MISS) {
-        ammo = magazineSize; //Can shoot right away, rest of the animation is only visual
-        sprite.stateMachine.setTimeLeft(perfectReloadAnimationTime);
-    } else {
-        sprite.stateMachine.setTimeLeft(sprite.stateMachine.getTimeLeft() + BeatManager::getSecondsPerBeat());
+    if (BeatOffsetType::from(std::abs(offset)) != BeatOffsetType::MISS) {
+        finishReload();
+        sprite.stateMachine.setTimeLeft(perfectReloadAnimationTime); //Rest of the animation is only visual
     }
+}
+
+void WeaponBase::finishReload() {
+    ammo = magazineSize;
+    Global::soundEngine->play(Sounds::RELOAD_END, 0.35f);
+    //Next shot is on the following beat, counting the time before it that is still judged as on the beat
+    float beat = BeatManager::getCurrentBeat();
+    attackCD = (std::round(beat) + 1.0f - beat) * BeatManager::getSecondsPerBeat() - Configuration::allowedBeatOffsetGood;
 }
 
 void WeaponBase::startReload() {
     if (isReloading() || ammo == magazineSize)
         return;
     reloadAttemptUsed = false;
+    reloadCuePlayed = false;
+    Global::soundEngine->play(Sounds::RELOAD_START, 0.15f);
 
     //If started slightly before a beat, that beat counts as the current one and not as the next
     float beat = BeatManager::getCurrentBeat();
-    perfectReloadBeat = std::floor(beat + Configuration::allowedBeatOffsetGood / BeatManager::getSecondsPerBeat()) + 1.0f;
+    perfectReloadBeat = std::floor(beat + Configuration::allowedBeatOffsetGood / BeatManager::getSecondsPerBeat()) + 2.0f;
 
-    //Without the second press it finishes one beat after the perfect one
-    sprite.stateMachine.restart(WEAPON_RELOAD, (perfectReloadBeat + 1.0f - beat) * BeatManager::getSecondsPerBeat());
+    //Without a perfect second press it finishes two beats after it
+    sprite.stateMachine.restart(WEAPON_RELOAD, (perfectReloadBeat + 2.0f - beat) * BeatManager::getSecondsPerBeat());
 }
 
 void WeaponBase::onUnequip() {

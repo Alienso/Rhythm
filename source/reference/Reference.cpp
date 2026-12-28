@@ -51,6 +51,9 @@ static void initSounds(AssetManager<Sound>& soundManager){
     Sounds::REVOLVER_SHOOT = soundManager.createAsset("resource/sound/effect/pistol_gunshot2.wav");
     Sounds::REVOLVER_SHOOT_WEAK = soundManager.createAsset("resource/sound/effect/pistol_weak2.wav");
     Sounds::SLASH_1 = soundManager.createAsset("resource/sound/effect/slash_1.wav");
+    Sounds::RELOAD_START = soundManager.createAsset("resource/sound/effect/pistol_start_reload.wav");
+    Sounds::RELOAD_CUE = soundManager.createAsset("resource/sound/effect/reload_cue.wav");
+    Sounds::RELOAD_END = soundManager.createAsset("resource/sound/effect/pistol_end_reload.wav");
 }
 
 static void initParticles() {

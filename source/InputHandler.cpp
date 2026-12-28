@@ -60,13 +60,18 @@ void InputHandler::processMouseClickInput() {
         return;
     }
 
-    if (glfwGetMouseButton(app->window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
+    static bool leftReleased = true;
+    bool leftPressed = glfwGetMouseButton(app->window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+    if (leftPressed && leftReleased) {
         if (Global::player->canAttack()) {
             float currentOffset = BeatManager::getCurrentOffset();
             BeatOffsetType* beatOffset = BeatOffsetType::from(currentOffset);
             Global::player->attack(beatOffset);
+        } else if (Global::player->currentWeapon->getAmmo() == 0) {
+            Global::player->currentWeapon->startReload();
         }
     }
+    leftReleased = !leftPressed;
 
     static bool rightReleased = true;
     bool rightPressed = glfwGetMouseButton(app->window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;

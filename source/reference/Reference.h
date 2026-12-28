@@ -57,6 +57,9 @@ public:
     static inline Sound* REVOLVER_SHOOT;
     static inline Sound* REVOLVER_SHOOT_WEAK;
     static inline Sound* SLASH_1;
+    static inline Sound* RELOAD_START;
+    static inline Sound* RELOAD_CUE;
+    static inline Sound* RELOAD_END;
 };
 
 class Particles{

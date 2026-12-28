@@ -98,6 +98,13 @@ void Rhythm::initImGui(){
 }
 
 void Rhythm::renderImGui(){
+    //ImGui still receives clicks while the cursor is captured, so it has to be told to ignore them
+    ImGuiIO& io = ImGui::GetIO();
+    if (glfwGetInputMode(window, GLFW_CURSOR) == GLFW_CURSOR_DISABLED)
+        io.ConfigFlags |= ImGuiConfigFlags_NoMouse;
+    else
+        io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
+
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();

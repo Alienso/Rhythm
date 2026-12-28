@@ -27,7 +27,6 @@ public:
     void changeState(unsigned int state);
     void restart(unsigned int state, float durationSeconds = 0); //Always plays from the start. Duration overrides the one from the clip
     void setTimeLeft(float seconds); //Speeds up or slows down the rest of a non-looping clip, without skipping frames
-    [[nodiscard]] float getTimeLeft() const;
     [[nodiscard]] unsigned int getState() const;
     [[nodiscard]] unsigned int getRow() const; //Texture table row
     [[nodiscard]] unsigned int getStateCount() const;

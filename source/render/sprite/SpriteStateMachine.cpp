@@ -45,10 +45,6 @@ void SpriteStateMachine::setTimeLeft(float seconds) {
     startTime = GameClock::now() - progress * currentDuration;
 }
 
-float SpriteStateMachine::getTimeLeft() const {
-    return std::max(startTime + currentDuration - GameClock::now(), 0.0f);
-}
-
 unsigned int SpriteStateMachine::getState() const {
     return state;
 }

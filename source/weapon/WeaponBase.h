@@ -26,7 +26,8 @@ public:
     virtual void onRender() const;
     virtual void onAttack(BeatOffsetType* beatOffset);
 
-    void onReloadPressed(); //Starts the reload. Second press on the next beat finishes it immediately, otherwise it takes a beat longer
+    void onReloadPressed();
+    void startReload();
     void onUnequip();
 
     [[nodiscard]] virtual Sound* getShootSound() const = 0;
@@ -42,13 +43,14 @@ protected:
     float baseAttackCD = 0.2f;
     float comboPointsIncrease = 20.0f;
     int damage = 1; //For each pellet
-    float soundStrength = 0.6f;
+    float soundStrength = 0.2f;
+    float weakSoundStrength = 0.15f;
 
     unsigned int magazineSize;
     unsigned int ammo;
     unsigned int pelletCount = 1;
     float spread = 0.0f;    //Radians, from the first to the last pellet
-    float recoil = 0.012f;  //How far the gun is pushed back
+    float recoil = 0.012f;
     float knockback = 0.0f;
     float tracerWidth = 0.035f;
 
@@ -60,8 +62,9 @@ private:
 
     float perfectReloadBeat = 0.0f;    //Position in the song, in beats
     bool reloadAttemptUsed = false;    //Only one try for each reload
+    bool reloadCuePlayed = false;
 
-    void startReload();
+    void finishReload();
 
     void shootPellet(float angle, std::vector<std::pair<class EntityLiving*, int>>& hits) const;
 };
