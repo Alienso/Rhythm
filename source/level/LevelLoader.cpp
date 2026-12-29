@@ -4,7 +4,7 @@
 
 #include "LevelLoader.h"
 #include "reference/Global.h"
-#include "entity/enemy/Nightmare.h"
+#include "manager/EntityRegistry.h"
 
 #include <nlohmann/json.hpp>
 #include <fstream>
@@ -119,7 +119,7 @@ void LevelLoader::loadRooms(const char* basePath, std::vector<std::string>& room
                 int entityId = spawnJson["entityId"].get<int>();
                 float waveSpawnDelay = spawnJson["spawnDelay"].get<float>();
 
-                EntityLiving* entity = new Nightmare({1.75f, -0.80f}); // TODO
+                EntityLiving* entity = EntityRegistry::getInstance(entityId, {posX, posY});
 
                 spawns.emplace_back(glm::vec2(posX, posY), entity, waveSpawnDelay);
             }

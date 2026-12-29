@@ -19,6 +19,7 @@ EntityManager::~EntityManager() {
 
 void EntityManager::spawnEntity(EntityLiving *entity) {
     this->loadedEntities.push_back(entity);
+    Global::physicsEngine->registerEntity(entity);
 }
 
 void EntityManager::onUpdate(float deltaTime) {

@@ -9,8 +9,7 @@
 
 class Nightmare : public EntityLiving {
 public:
-    Nightmare();
-    Nightmare(glm::vec2 position);
+    explicit Nightmare(glm::vec2 pos);
     ~Nightmare() override;
 
 protected:

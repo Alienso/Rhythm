@@ -46,7 +46,7 @@ add_executable(Rhythm main.cpp
         source/render/Shader.cpp source/render/Shader.h
 
         source/Rhythm.cpp source/Rhythm.h
-        source/reference/GameClock.h
+        source/gameplay/GameClock.h
         source/reference/Global.h source/manager/AssetManager.h
         source/level/Level.cpp source/level/Level.h
         source/reference/Configuration.cpp source/reference/Configuration.h
@@ -86,6 +86,8 @@ add_executable(Rhythm main.cpp
         source/level/LevelLoader.cpp source/level/LevelLoader.h
         source/gameplay/RhythmMultiplier.cpp source/gameplay/RhythmMultiplier.h
         source/manager/BeatManager.cpp source/manager/BeatManager.h
+        source/manager/EntityRegistry.cpp
+        source/manager/EntityRegistry.h
 )
 
 if (WIN32)

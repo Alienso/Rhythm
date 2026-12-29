@@ -16,7 +16,7 @@ public:
     Tile(unsigned int ID, Texture* texture, bool hasCollisionBox, bool hasHurtBox, glm::vec2 offset, glm::vec2 scale);
 
     void setDamage(float damage);
-    float getDamage() const;
+    [[nodiscard]] float getDamage() const;
 
     unsigned int ID;
 

@@ -83,4 +83,9 @@ public:
     static inline MeleeWeapon* CLEAVER;
 };
 
+class Entities{
+public:
+    static inline int NIGHTMARE = 500;
+};
+
 #endif //RHYTHM_ASSETS_H

@@ -4,12 +4,9 @@
 
 #include "Nightmare.h"
 #include "reference/Reference.h"
-#include "reference/Global.h"
 #include "entity/ai/AiTaskWalkToPlayer.h"
 
-Nightmare::Nightmare() : EntityLiving(Textures::NIGHTMARE) {
-    Global::physicsEngine->registerEntity(this);
-
+Nightmare::Nightmare(glm::vec2 pos) : EntityLiving(Textures::NIGHTMARE, pos) {
     sprite.scale = glm::vec2(0.3,0.2);
     sprite.stateMachine = SpriteStateMachine(3, 4);
     sprite.stateMachine.setTexturesCount({4,4,4});
@@ -23,10 +20,6 @@ Nightmare::Nightmare() : EntityLiving(Textures::NIGHTMARE) {
     collisionSprite.scale = { (collisionBB.maxX - collisionBB.minX) / 2.0f, (collisionBB.maxY - collisionBB.minY) / 2.0f };
 
     aiTasks.push_back(new AiTaskWalkToPlayer(this));
-}
-
-Nightmare::Nightmare(glm::vec2 position) : Nightmare() {
-    moveTo(position.x, position.y);
 }
 
 void Nightmare::rebuildCollisionBoxes() {

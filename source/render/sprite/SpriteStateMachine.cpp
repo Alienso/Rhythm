@@ -3,7 +3,7 @@
 //
 
 #include "SpriteStateMachine.h"
-#include "reference/GameClock.h"
+#include "gameplay/GameClock.h"
 #include "manager/BeatManager.h"
 
 #include <algorithm>

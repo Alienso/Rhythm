@@ -6,7 +6,7 @@
 
 #include "stb_image.h"
 #include "Rhythm.h"
-#include "reference/GameClock.h"
+#include "gameplay/GameClock.h"
 
 #include "glad/glad.h"
 #include "GLFW/glfw3.h"
@@ -20,6 +20,7 @@
 #include "reference/Global.h"
 #include "sound/BeatOffsetType.h"
 #include "manager/BeatManager.h"
+#include "manager/EntityRegistry.h"
 
 #include <iostream>
 
@@ -154,6 +155,8 @@ void Rhythm::init() {
 
     initAssets();
     initWeapons();
+
+    EntityRegistry::init();
 
     Global::init();
 

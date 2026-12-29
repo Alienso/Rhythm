@@ -61,7 +61,7 @@ public:
     glm::vec2 scale = {1.0,1.0};
     float rotation = 0;
     bool invertTex = false;
-    glm::vec4 tint = {1.0, 1.0, 1.0, 0.0}; //Alpha is how much of the color is mixed in
+    glm::vec4 tint = {1.0, 1.0, 1.0, 0.0};
     float alpha = 1.0f;
 
     SpriteStateMachine stateMachine;

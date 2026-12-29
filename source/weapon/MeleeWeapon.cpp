@@ -1,6 +1,6 @@
 #include "MeleeWeapon.h"
 #include "reference/Global.h"
-#include "reference/GameClock.h"
+#include "gameplay/GameClock.h"
 
 #include <algorithm>
 
