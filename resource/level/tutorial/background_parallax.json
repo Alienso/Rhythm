@@ -1,26 +1,26 @@
 [
   {
     "texture": 102,
-    "speed": 0.1
+    "speed": 0.08
   },
   {
     "texture": 103,
-    "speed": 0.3
+    "speed": 0.1
   },
   {
     "texture": 104,
-    "speed": 0.5
+    "speed": 0.18
   },
   {
     "texture": 105,
-    "speed": 0.6
+    "speed": 0.24
   },
   {
     "texture": 106,
-    "speed": 0.6
+    "speed": 0.48
   },
   {
     "texture": 107,
-    "speed": 1.0
+    "speed": 0.6
   }
 ]

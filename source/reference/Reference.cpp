@@ -17,6 +17,12 @@ static void initTextures(AssetManager<Texture>& textureManager) {
     Textures::PARALLAX_FAR_MOUNTAINS = textureManager.createAsset(105, "resource/texture/background/ParallaxMountain/far-mountains.png", GL_RGBA);
     Textures::PARALLAX_MOUNTAINS = textureManager.createAsset(106, "resource/texture/background/ParallaxMountain/mountains.png", GL_RGBA);
     Textures::PARALLAX_TREES = textureManager.createAsset(107, "resource/texture/background/ParallaxMountain/trees.png", GL_RGBA);
+    Textures::INFERNO_SKY = textureManager.createAsset(108, "resource/texture/background/ParallaxInferno/1_sky.png", GL_RGBA);
+    Textures::INFERNO_FAR_CITY = textureManager.createAsset(109, "resource/texture/background/ParallaxInferno/2_far_city.png", GL_RGBA);
+    Textures::INFERNO_HELL_GATE = textureManager.createAsset(110, "resource/texture/background/ParallaxInferno/3_hell_gate.png", GL_RGBA);
+    Textures::INFERNO_RUINS = textureManager.createAsset(111, "resource/texture/background/ParallaxInferno/4_ruins.png", GL_RGBA);
+    Textures::INFERNO_EMBERS = textureManager.createAsset(112, "resource/texture/background/ParallaxInferno/5_embers.png", GL_RGBA);
+    Textures::INFERNO_HAZE = textureManager.createAsset(113, "resource/texture/background/ParallaxInferno/6_haze.png", GL_RGBA);
 
     Textures::PLAYER = textureManager.createAsset(302, "resource/texture/character/Penitent/Penitent_layered.png", GL_RGBA);
     Textures::NIGHTMARE = textureManager.createAsset(303, "resource/texture/entity/Nightmare.png", GL_RGBA);
@@ -37,6 +43,14 @@ static void initTextures(AssetManager<Texture>& textureManager) {
 
     Textures::BRICK_TILE = textureManager.createAsset(915, "resource/texture/tile/stone_brick.png", GL_RGBA);
     Textures::METAL_SLAB_TILE = textureManager.createAsset(916, "resource/texture/tile/metal_slab.png", GL_RGBA);
+    Textures::HELL_BRICK_TILE = textureManager.createAsset(917, "resource/texture/tile/hell_brick.png", GL_RGBA);
+    Textures::HELL_BRICK_CRACKED_TILE = textureManager.createAsset(918, "resource/texture/tile/hell_brick_cracked.png", GL_RGBA);
+    Textures::HELL_BRICK_EMBER_TILE = textureManager.createAsset(919, "resource/texture/tile/hell_brick_ember.png", GL_RGBA);
+    Textures::HELL_FLOOR_TILE = textureManager.createAsset(920, "resource/texture/tile/hell_floor.png", GL_RGBA);
+    Textures::IRON_GRATE_TILE = textureManager.createAsset(921, "resource/texture/tile/iron_grate.png", GL_RGBA);
+    Textures::PILLAR_BASE_TILE = textureManager.createAsset(922, "resource/texture/tile/pillar_base.png", GL_RGBA);
+    Textures::PILLAR_MID_TILE = textureManager.createAsset(923, "resource/texture/tile/pillar_mid.png", GL_RGBA);
+    Textures::PILLAR_TOP_TILE = textureManager.createAsset(924, "resource/texture/tile/pillar_top.png", GL_RGBA);
 }
 
 static void initShaders(AssetManager<Shader>& shaderManager) {
@@ -75,6 +89,14 @@ static void initTiles(AssetManager<Tile>& tileManager){
     Tiles::BLANK = tileManager.createAsset(0, Textures::BLANK, false, false);
     Tiles::BRICK = tileManager.createAsset(500, Textures::BRICK_TILE);
     Tiles::METAL_SLAB = tileManager.createAsset(501, Textures::METAL_SLAB_TILE, true, false, glm::vec2{0, -0.3}, glm::vec2{1, 0.4545}); //TODO feels like this offset is affected by scale
+    Tiles::HELL_BRICK = tileManager.createAsset(502, Textures::HELL_BRICK_TILE);
+    Tiles::HELL_BRICK_CRACKED = tileManager.createAsset(503, Textures::HELL_BRICK_CRACKED_TILE);
+    Tiles::HELL_BRICK_EMBER = tileManager.createAsset(504, Textures::HELL_BRICK_EMBER_TILE);
+    Tiles::HELL_FLOOR = tileManager.createAsset(505, Textures::HELL_FLOOR_TILE);
+    Tiles::IRON_GRATE = tileManager.createAsset(506, Textures::IRON_GRATE_TILE, true, false, glm::vec2{0, -0.3}, glm::vec2{1, 0.4545});
+    Tiles::PILLAR_BASE = tileManager.createAsset(507, Textures::PILLAR_BASE_TILE);
+    Tiles::PILLAR_MID = tileManager.createAsset(508, Textures::PILLAR_MID_TILE);
+    Tiles::PILLAR_TOP = tileManager.createAsset(509, Textures::PILLAR_TOP_TILE);
 }
 
 //TODO cleanup this weapons and particles

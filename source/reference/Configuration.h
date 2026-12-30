@@ -40,7 +40,6 @@ public:
     //Camera
     static glm::vec2 cameraFollowSpeed;
     static float cameraDeadZone;
-    static float cameraBackgroundSpeed;
 
     //UI
     static float cursorScale; //Scale Percent

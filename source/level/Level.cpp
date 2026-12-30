@@ -13,8 +13,8 @@ Level::Level(const char* basePath) : Level(LevelLoader::load(basePath)) {
 
 Level::Level(LevelData levelData) :
     bounds(levelData.bounds),
-    backgroundParallax(levelData.backgroundParallax.textures, levelData.backgroundParallax.speedModifiers),
-    foregroundParallax(levelData.foregroundParallax.textures, levelData.foregroundParallax.speedModifiers),
+    backgroundParallax(levelData.backgroundParallax.textures, levelData.backgroundParallax.speedModifiers, levelData.backgroundParallax.repeatsVertically),
+    foregroundParallax(levelData.foregroundParallax.textures, levelData.foregroundParallax.speedModifiers, levelData.foregroundParallax.repeatsVertically),
     rooms(std::move(levelData.rooms)) {
 
     createSprites(levelData.backgroundSprites, backgroundSprites);
@@ -22,6 +22,9 @@ Level::Level(LevelData levelData) :
     createSprites(levelData.foregroundSprites, foregroundSprites);
 
     Global::physicsEngine->registerTerrainTiles(levelData.tiles);
+
+    if (levelData.playerStart)
+        Global::player->moveTo(levelData.playerStart->x, levelData.playerStart->y);
 
     if (!rooms.empty())
         rooms[0].start(); //TODO should be started by an event box
@@ -62,7 +65,7 @@ void Level::createTileSprites(std::vector<TilePositions>& tilePositions) {
 }
 
 void Level::onRenderBackground() {
-    backgroundParallax.onRender();
+    backgroundParallax.onRender(getParallaxOffset());
     for (auto& sprite : backgroundSprites)
         sprite.onRender();
     for (auto& sprite : tileSprites)
@@ -72,12 +75,14 @@ void Level::onRenderBackground() {
 void Level::onRenderForeground() {
     for (auto& sprite : foregroundSprites)
         sprite.onRender();
-    foregroundParallax.onRender();
+    foregroundParallax.onRender(getParallaxOffset());
 }
 
-void Level::onCameraMove(float x) {
-    backgroundParallax.translate(x);
-    foregroundParallax.translate(x);
+glm::vec2 Level::getParallaxOffset() const {
+    glm::vec2 offset = Global::camera->getOffset();
+    if (bounds)
+        offset.y -= bounds->minY + 1.0f; //When camera is at the lowest position, bottom of the texture is at the bottom of the screen
+    return offset;
 }
 
 void Level::onUpdate(float deltaTime) {

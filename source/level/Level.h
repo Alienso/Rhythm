@@ -21,7 +21,6 @@ public:
 
     void onRenderBackground();
     void onRenderForeground();
-    void onCameraMove(float x);
     void onUpdate(float deltaTime);
 
     Room& getCurrentRoom();
@@ -43,6 +42,8 @@ private:
 
 private:
     explicit Level(LevelData levelData);
+
+    [[nodiscard]] glm::vec2 getParallaxOffset() const;
 
     static void createSprites(const std::vector<LevelSprite>& sprites, std::vector<SpriteInstanced>& result);
     void createTileSprites(std::vector<TilePositions>& tilePositions);

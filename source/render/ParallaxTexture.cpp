@@ -8,11 +8,11 @@
 #include "reference/Reference.h"
 #include <cassert>
 
-ParallaxTexture::ParallaxTexture(const std::vector<Texture*>& textures, const std::vector<float>& speedModifiers) :
+ParallaxTexture::ParallaxTexture(const std::vector<Texture*>& textures, const std::vector<float>& speedModifiers, const std::vector<bool>& repeatsVertically) :
     textures(textures),
     speedModifiers(speedModifiers) {
 
-    assert(textures.size() == speedModifiers.size());
+    assert(textures.size() == speedModifiers.size() && textures.size() == repeatsVertically.size());
 
     this->glBuffers.reserve(speedModifiers.size());
 
@@ -31,22 +31,15 @@ ParallaxTexture::ParallaxTexture(const std::vector<Texture*>& textures, const st
         };
 
         this->aspectRatios.push_back(aspectRatio);
-        this->offsets.push_back(0);
         this->glBuffers.emplace_back(vertices, sizeof (vertices) / sizeof(float));
+
+        //Above and below the texture, its first and last row are stretched, so e.g. ground doesn't show up in the sky
+        textures[i]->bind(0);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, repeatsVertically[i] ? GL_REPEAT : GL_CLAMP_TO_EDGE);
     }
 }
 
-void ParallaxTexture::translate(float x) {
-    for (size_t i=0; i<offsets.size(); i++){
-        offsets[i] += x * speedModifiers[i];
-        /*if (offsets[i] > 1 - aspectRatios[i])
-            offsets[i] = 1 - aspectRatios[i];
-        if (offsets[i] < -1)
-            offsets[i] = -1;*/
-    }
-}
-
-void ParallaxTexture::onRender() const {
+void ParallaxTexture::onRender(glm::vec2 cameraOffset) const {
     Shader* shader = Shaders::TEXTURE_PARALLAX;
     shader->use();
 
@@ -55,7 +48,8 @@ void ParallaxTexture::onRender() const {
         glBuffers[i].va.bind();
 
         shader->setInt("texture1", 0);
-        shader->setFloat("offset", offsets[i]);
+        glm::vec2 textureSize = {2.0f * aspectRatios[i], 2.0f};
+        shader->setVec2("offset", cameraOffset * speedModifiers[i] / textureSize);
 
         glDrawArrays(GL_TRIANGLES, 0, 6);
     }

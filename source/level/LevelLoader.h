@@ -15,7 +15,8 @@
 
 struct ParallaxData {
     std::vector<Texture*> textures; //From the farthest to the nearest
-    std::vector<float> speedModifiers;
+    std::vector<float> speedModifiers; //Relative to tiles
+    std::vector<bool> repeatsVertically;
 };
 
 //Decoration. It can be of any size and at any position, since it is not part of the grid and has no collision
@@ -27,6 +28,7 @@ struct LevelSprite {
 
 struct LevelData {
     std::optional<AxisAlignedBB> bounds; //In world units
+    std::optional<glm::vec2> playerStart;
 
     ParallaxData backgroundParallax;
     std::vector<LevelSprite> backgroundSprites;
@@ -50,8 +52,8 @@ private:
     static ParallaxData loadParallax(const std::string& path);
     static std::vector<LevelSprite> loadSprites(const std::string& path);
     static void loadGeometry(const std::string& path, LevelData& levelData);
-    static AxisAlignedBB readBounds(const nlohmann::json& json, int rowCount, const std::string& path);
-    static Room loadRoom(const std::string& path, int rowCount);
+    static AxisAlignedBB readBounds(const nlohmann::json& json, const std::string& path);
+    static Room loadRoom(const std::string& path);
 };
 
 

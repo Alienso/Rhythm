@@ -26,7 +26,11 @@ LevelData LevelLoader::load(const std::string& basePath) {
 
     loadGeometry(basePath + level.at("geometry").get<std::string>(), levelData);
     if (level.contains("bounds"))
-        levelData.bounds = readBounds(level.at("bounds"), (int)levelData.tiles.size(), levelPath);
+        levelData.bounds = readBounds(level.at("bounds"), levelPath);
+    if (level.contains("playerStart")) {
+        const nlohmann::json& start = level.at("playerStart");
+        levelData.playerStart = glm::vec2(start.at("posX").get<float>(), start.at("posY").get<float>());
+    }
 
     if (level.contains("foregroundSprites"))
         levelData.foregroundSprites = loadSprites(basePath + level.at("foregroundSprites").get<std::string>());
@@ -36,7 +40,7 @@ LevelData LevelLoader::load(const std::string& basePath) {
     //TODO entities
 
     for (const auto& roomPath : level.at("rooms"))
-        levelData.rooms.push_back(loadRoom(basePath + roomPath.get<std::string>(), (int)levelData.tiles.size()));
+        levelData.rooms.push_back(loadRoom(basePath + roomPath.get<std::string>()));
 
     return levelData;
 }
@@ -67,6 +71,7 @@ ParallaxData LevelLoader::loadParallax(const std::string& path) {
             continue;
         parallax.textures.push_back(texture);
         parallax.speedModifiers.push_back(layerJson.at("speed").get<float>());
+        parallax.repeatsVertically.push_back(layerJson.value("repeatY", false));
     }
     return parallax;
 }
@@ -136,30 +141,29 @@ void LevelLoader::loadGeometry(const std::string& path, LevelData& levelData) {
     }
 }
 
-//Bounds are written in tiles, the same way as in the geometry file: row 0 is at the top, and the last column and row are included.
-//They can also be outside the geometry, e.g. left = -3
-AxisAlignedBB LevelLoader::readBounds(const nlohmann::json& json, int rowCount, const std::string& path) {
+//Bounds are written in tiles. Row 0 is the last line of the geometry file and rows are counted upwards, so they stay the same if the level gets taller.
+//The last column and row are included. They can also be outside the geometry, e.g. left = -3
+AxisAlignedBB LevelLoader::readBounds(const nlohmann::json& json, const std::string& path) {
     int left = json.at("left").get<int>();
     int right = json.at("right").get<int>();
     int top = json.at("top").get<int>();
     int bottom = json.at("bottom").get<int>();
-    if (left > right || top > bottom) {
-        std::cerr << path << ": bounds need left <= right and top <= bottom\n";
+    if (left > right || bottom > top) {
+        std::cerr << path << ": bounds need left <= right and bottom <= top\n";
         exit(1);
     }
 
-    int zeroRow = rowCount - Tile::ROWS_BELOW_ZERO; //First row below y = 0
-    return {(float)left * Tile::SIZE, (float)(zeroRow - 1 - bottom) * Tile::SIZE,
-            (float)(right + 1) * Tile::SIZE, (float)(zeroRow - top) * Tile::SIZE};
+    return {(float)left * Tile::SIZE, (float)(bottom - Tile::ROWS_BELOW_ZERO) * Tile::SIZE,
+            (float)(right + 1) * Tile::SIZE, (float)(top + 1 - Tile::ROWS_BELOW_ZERO) * Tile::SIZE};
 }
 
-Room LevelLoader::loadRoom(const std::string& path, int rowCount) {
+Room LevelLoader::loadRoom(const std::string& path) {
     nlohmann::json roomJson = readJson(path);
     Room room;
 
     //Hallways and similar rooms have no bounds or waves
     if (roomJson.contains("bounds"))
-        room.bounds = readBounds(roomJson["bounds"], rowCount, path);
+        room.bounds = readBounds(roomJson["bounds"], path);
 
     //TODO triggers
     if (roomJson.contains("triggers") && !roomJson["triggers"].empty())

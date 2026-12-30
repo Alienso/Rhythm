@@ -173,7 +173,7 @@ void Rhythm::init() {
     Global::physicsEngine = physicsEngine;
     Global::camera = new Camera();
 
-    level = new Level("resource/level/tutorial/");
+    level = new Level("resource/level/long/");
     Global::currentLevel = level;
     Global::camera->snapToPlayer();
 }

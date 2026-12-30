@@ -46,4 +46,4 @@ Set `commonStates[STATE_HURT] = 3` in the enemy's constructor.
 - `weapon/`: 48x48 each.
 - `tile/`: 32x32, except `iron_grate.png` (33x15, same as `metal_slab.png`).
 - `ui/hud_bar_*.png`: 256x48. Draw frame, then health and ultimate, all at the same transform.
-- `background/ParallaxInferno/`: five 640x240 layers, drawn in numbered order, seamless in x.
+- `background/ParallaxInferno/`: six 640x240 layers, drawn in numbered order (except the haze, which goes behind the embers), seamless in x.

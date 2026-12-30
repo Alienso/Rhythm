@@ -21,7 +21,6 @@ void Camera::setOffset(float x, float y) {
 }
 
 void Camera::onUpdate(float deltaTime) {
-    const glm::vec2 oldOffset = viewOffset;
     const glm::vec2& playerPos = Global::player->pos();
 
     //Camera wants to keep the player at the edge of the dead zone. Inside of it, target is the current position
@@ -31,9 +30,6 @@ void Camera::onUpdate(float deltaTime) {
     //Covers the same part of the remaining distance in the same time, regardless of the frame rate
     viewOffset.x += (target.x - viewOffset.x) * (1.0f - std::exp(-Configuration::cameraFollowSpeed.x * deltaTime));
     viewOffset.y += (target.y - viewOffset.y) * (1.0f - std::exp(-Configuration::cameraFollowSpeed.y * deltaTime));
-
-    if (viewOffset.x != oldOffset.x)
-        Global::currentLevel->onCameraMove((viewOffset.x - oldOffset.x) * Configuration::cameraBackgroundSpeed);
 }
 
 void Camera::snapToPlayer() {

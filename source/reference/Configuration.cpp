@@ -32,7 +32,6 @@ float Configuration::allowedBeatOffsetGood = 0.1f;
 //Camera
 float Configuration::cameraDeadZone = 0.25;
 glm::vec2 Configuration::cameraFollowSpeed = {4.0f, 20.0f};
-float Configuration::cameraBackgroundSpeed = 0.3f;
 
 //UI
 float Configuration::cursorScale = 1.0;

@@ -2,7 +2,7 @@
   "backgroundParallax": "background_parallax.json",
   "backgroundSprites": "background_sprites.json",
   "geometry": "level.geo",
-  "bounds": { "left": -3, "right": 49, "top": -3, "bottom": 22 },
+  "bounds": { "left": -3, "right": 49, "bottom": -3, "top": 22 },
   "foregroundSprites": "foreground_sprites.json",
   "foregroundParallax": "foreground_parallax.json",
   "entities": "entities.json",

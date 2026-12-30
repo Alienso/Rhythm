@@ -1182,6 +1182,9 @@ def embers(out):
             n = fbm(x * 9 / W, y * .05, 50, 9, 0, 4) + (y - 215) / 90 - .28
             if n > .22 + bayer(x, y) * .18:
                 im.set(x, y, shade(fog, n * 1.2, x, y) + (120,))
+    save(im, out, "background/ParallaxInferno/6_haze.png")
+
+    im = Img(W, H)  # separate from the haze, since embers repeat vertically and haze belongs to the ground
     for i in range(150):
         x, y, q = rnd(i, 1, 90) * W, rnd(i, 2, 90) ** .8 * H, rnd(i, 3, 90)
         c = EMBER[3 + int(q * 3)]

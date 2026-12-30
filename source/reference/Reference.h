@@ -25,6 +25,12 @@ public:
     static inline Texture* PARALLAX_FAR_MOUNTAINS;
     static inline Texture* PARALLAX_MOUNTAINS;
     static inline Texture* PARALLAX_TREES;
+    static inline Texture* INFERNO_SKY;
+    static inline Texture* INFERNO_FAR_CITY;
+    static inline Texture* INFERNO_HELL_GATE;
+    static inline Texture* INFERNO_RUINS;
+    static inline Texture* INFERNO_EMBERS;
+    static inline Texture* INFERNO_HAZE;
     static inline Texture* PLAYER;
     static inline Texture* CURSOR;
     static inline Texture* PISTOL;
@@ -41,6 +47,14 @@ public:
 
     static inline Texture* BRICK_TILE;
     static inline Texture* METAL_SLAB_TILE;
+    static inline Texture* HELL_BRICK_TILE;
+    static inline Texture* HELL_BRICK_CRACKED_TILE;
+    static inline Texture* HELL_BRICK_EMBER_TILE;
+    static inline Texture* HELL_FLOOR_TILE;
+    static inline Texture* IRON_GRATE_TILE;
+    static inline Texture* PILLAR_BASE_TILE;
+    static inline Texture* PILLAR_MID_TILE;
+    static inline Texture* PILLAR_TOP_TILE;
 };
 
 class Shaders{
@@ -80,6 +94,14 @@ public:
     static inline Tile* BLANK;
     static inline Tile* BRICK;
     static inline Tile* METAL_SLAB;
+    static inline Tile* HELL_BRICK;
+    static inline Tile* HELL_BRICK_CRACKED;
+    static inline Tile* HELL_BRICK_EMBER;
+    static inline Tile* HELL_FLOOR;
+    static inline Tile* IRON_GRATE;
+    static inline Tile* PILLAR_BASE;
+    static inline Tile* PILLAR_MID;
+    static inline Tile* PILLAR_TOP;
 };
 
 class Weapons{

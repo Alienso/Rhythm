@@ -1,11 +1,16 @@
 {
   "backgroundParallax": "background_parallax.json",
   "geometry": "level.geo",
+  "foregroundParallax": "foreground_parallax.json",
+  "playerStart": {
+    "posX": 1.75,
+    "posY": -0.7
+  },
   "bounds": {
-    "left": -3,
+    "left": -1,
     "right": 2002,
-    "top": -3,
-    "bottom": 22
+    "bottom": 0,
+    "top": 22
   },
   "rooms": [
     "rooms/1.json"
