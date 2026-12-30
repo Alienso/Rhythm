@@ -47,7 +47,8 @@ private:
     static ParallaxData loadParallax(const std::string& path);
     static std::vector<LevelSprite> loadSprites(const std::string& path);
     static void loadGeometry(const std::string& path, LevelData& levelData);
-    static Room loadRoom(const std::string& path);
+    static AxisAlignedBB readBounds(const nlohmann::json& json, int rowCount, const std::string& path);
+    static Room loadRoom(const std::string& path, int rowCount);
 };
 
 

@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <fstream>
+#include <iostream>
 #include <unordered_map>
 
 static constexpr float pixelsPerTile = 32.0f; //Sprites are drawn at the same pixel density as tiles
@@ -18,21 +19,21 @@ LevelData LevelLoader::load(const std::string& basePath) {
     LevelData levelData;
 
     if (level.contains("backgroundParallax"))
-        levelData.backgroundParallax = loadParallax(basePath + level["backgroundParallax"].get<std::string>());
+        levelData.backgroundParallax = loadParallax(basePath + level.at("backgroundParallax").get<std::string>());
     if (level.contains("backgroundSprites"))
-        levelData.backgroundSprites = loadSprites(basePath + level["backgroundSprites"].get<std::string>());
+        levelData.backgroundSprites = loadSprites(basePath + level.at("backgroundSprites").get<std::string>());
 
-    loadGeometry(basePath + level["geometry"].get<std::string>(), levelData);
+    loadGeometry(basePath + level.at("geometry").get<std::string>(), levelData);
 
     if (level.contains("foregroundSprites"))
-        levelData.foregroundSprites = loadSprites(basePath + level["foregroundSprites"].get<std::string>());
+        levelData.foregroundSprites = loadSprites(basePath + level.at("foregroundSprites").get<std::string>());
     if (level.contains("foregroundParallax"))
-        levelData.foregroundParallax = loadParallax(basePath + level["foregroundParallax"].get<std::string>());
+        levelData.foregroundParallax = loadParallax(basePath + level.at("foregroundParallax").get<std::string>());
 
     //TODO entities
 
-    for (const auto& roomPath : level["rooms"])
-        levelData.rooms.push_back(loadRoom(basePath + roomPath.get<std::string>()));
+    for (const auto& roomPath : level.at("rooms"))
+        levelData.rooms.push_back(loadRoom(basePath + roomPath.get<std::string>(), (int)levelData.tiles.size()));
 
     return levelData;
 }
@@ -40,7 +41,7 @@ LevelData LevelLoader::load(const std::string& basePath) {
 nlohmann::json LevelLoader::readJson(const std::string& path) {
     std::ifstream inputFile(path);
     if (!inputFile.is_open()) {
-        std::cout << "Could not open file: " << path << '\n';
+        std::cerr << "Could not open file: " << path << '\n';
         exit(1);
     }
     return nlohmann::json::parse(inputFile);
@@ -83,7 +84,7 @@ std::vector<LevelSprite> LevelLoader::loadSprites(const std::string& path) {
 void LevelLoader::loadGeometry(const std::string& path, LevelData& levelData) {
     std::ifstream inputFile(path);
     if (!inputFile.is_open()) {
-        std::cout << "Could not open file: " << path << '\n';
+        std::cerr << "Could not open file: " << path << '\n';
         exit(1);
     }
 
@@ -132,19 +133,44 @@ void LevelLoader::loadGeometry(const std::string& path, LevelData& levelData) {
     }
 }
 
-Room LevelLoader::loadRoom(const std::string& path) {
+//Bounds are written in tiles, the same way as in the geometry file: row 0 is at the top, and the last column and row are included
+AxisAlignedBB LevelLoader::readBounds(const nlohmann::json& json, int rowCount, const std::string& path) {
+    int left = json.at("left").get<int>();
+    int right = json.at("right").get<int>();
+    int top = json.at("top").get<int>();
+    int bottom = json.at("bottom").get<int>();
+    if (left > right || top > bottom) {
+        std::cerr << path << ": bounds need left <= right and top <= bottom\n";
+        exit(1);
+    }
+
+    int zeroRow = rowCount - Tile::ROWS_BELOW_ZERO; //First row below y = 0
+    return {(float)left * Tile::SIZE, (float)(zeroRow - 1 - bottom) * Tile::SIZE,
+            (float)(right + 1) * Tile::SIZE, (float)(zeroRow - top) * Tile::SIZE};
+}
+
+Room LevelLoader::loadRoom(const std::string& path, int rowCount) {
+    nlohmann::json roomJson = readJson(path);
     Room room;
 
-    for (const auto& waveJson : readJson(path)) {
-        float spawnDelay = waveJson["spawnDelay"].get<float>();
-        int minEnemiesAliveForNext = waveJson["minEnemiesAliveForNext"].get<int>();
+    //Hallways and similar rooms have no bounds or waves
+    if (roomJson.contains("bounds"))
+        room.bounds = readBounds(roomJson["bounds"], rowCount, path);
+
+    //TODO triggers
+    if (roomJson.contains("triggers") && !roomJson["triggers"].empty())
+        std::cerr << path << ": triggers are not supported yet, skipping them\n";
+
+    for (const auto& waveJson : roomJson.value("waves", nlohmann::json::array())) {
+        float spawnDelay = waveJson.at("spawnDelay").get<float>();
+        int minEnemiesAliveForNext = waveJson.at("minEnemiesAliveForNext").get<int>();
         std::vector<EntitySpawn> spawns;
 
-        for (const auto& spawnJson : waveJson["spawns"]) {
-            float posX = spawnJson["posX"].get<float>();
-            float posY = spawnJson["posY"].get<float>();
-            int entityId = spawnJson["entityId"].get<int>();
-            float waveSpawnDelay = spawnJson["spawnDelay"].get<float>();
+        for (const auto& spawnJson : waveJson.at("spawns")) {
+            float posX = spawnJson.at("posX").get<float>();
+            float posY = spawnJson.at("posY").get<float>();
+            int entityId = spawnJson.at("entityId").get<int>();
+            float waveSpawnDelay = spawnJson.at("spawnDelay").get<float>();
 
             EntityLiving* entity = EntityRegistry::getInstance(entityId, {posX, posY});
 

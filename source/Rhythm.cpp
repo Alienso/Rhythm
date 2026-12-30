@@ -175,6 +175,7 @@ void Rhythm::init() {
 
     level = new Level("resource/level/tutorial/");
     Global::currentLevel = level;
+    Global::camera->snapToPlayer();
 }
 
 // TODO move sound to separate thread. In case of high load, it starts to sound very wrong

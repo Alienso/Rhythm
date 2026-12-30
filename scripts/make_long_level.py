@@ -104,5 +104,6 @@ if __name__ == "__main__":
         json.dump([{"texture": i, "speed": s} for i, s in layers], f, indent=2)
     spawn = [{"posX": 1.0, "posY": 0.0, "entityId": 500, "spawnDelay": 0.5 + i} for i in range(2)]
     with open(os.path.join(out, "rooms", "1.json"), "w", newline="\n") as f:
-        json.dump([{"spawnDelay": 2.0, "minEnemiesAliveForNext": 0, "spawns": spawn}] * 2, f, indent=4)
+        json.dump({"bounds": {"left": 0, "right": cols - 1, "top": 0, "bottom": ROWS - 1}, "triggers": [],
+                   "waves": [{"spawnDelay": 2.0, "minEnemiesAliveForNext": 0, "spawns": spawn}] * 2}, f, indent=4)
     print("%d x %d cells, %d tiles -> %s" % (cols, ROWS, sum(t is not None for r in grid for t in r), os.path.normpath(out)))

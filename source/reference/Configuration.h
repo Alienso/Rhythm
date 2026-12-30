@@ -5,6 +5,8 @@
 #ifndef GRASSTERRAIN_CONFIGURATION_H
 #define GRASSTERRAIN_CONFIGURATION_H
 
+#include <glm/vec2.hpp>
+
 class Configuration{
 
 public:
@@ -36,7 +38,7 @@ public:
 
 
     //Camera
-    static float cameraFollowSpeed;
+    static glm::vec2 cameraFollowSpeed;
     static float cameraDeadZone;
     static float cameraBackgroundSpeed;
 

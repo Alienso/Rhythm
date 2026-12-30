@@ -5,9 +5,10 @@
 #ifndef RHYTHM_ROOM_H
 #define RHYTHM_ROOM_H
 
+#include <optional>
 #include <vector>
-#include <glm/vec2.hpp>
 #include "Wave.h"
+#include "physics/AxisAlignedBB.h"
 
 enum RoomStatus {
     WAITING, WAVE_DELAY, WAVE_IN_PROGRESS, FINISHED
@@ -20,7 +21,7 @@ public:
     void onEnemyDied();
     [[nodiscard]] bool isLocked() const;
 
-    glm::vec2 cameraBoundaries = {0,0}; //TODO
+    std::optional<AxisAlignedBB> bounds; //In world units. Rooms without it don't limit the camera
     std::vector<Wave> waves;
 
 private:

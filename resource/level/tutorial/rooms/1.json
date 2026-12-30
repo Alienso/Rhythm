@@ -1,38 +1,42 @@
-[
-    {
-        "spawnDelay": 2.0,
-        "minEnemiesAliveForNext": 0,
-        "spawns": [
-            {
-                "posX": 2.0,
-                "posY": -0.5,
-                "entityId": 500,
-                "spawnDelay": 0.5
-            },
-            {
-                "posX": 2.0,
-                "posY": -0.5,
-                "entityId": 500,
-                "spawnDelay": 1.5
-            }
-        ]
-    },
-    {
-        "spawnDelay": 2.0,
-        "minEnemiesAliveForNext": 0,
-        "spawns": [
-            {
-                "posX": 3.0,
-                "posY": -0.5,
-                "entityId": 500,
-                "spawnDelay": 0.5
-            },
-            {
-                "posX": 3.0,
-                "posY": -0.5,
-                "entityId": 500,
-                "spawnDelay": 1.5
-            }
-        ]
-    }
-]
+{
+    "bounds": { "left": 0, "right": 46, "top": 0, "bottom": 19 },
+    "triggers": [],
+    "waves": [
+        {
+            "spawnDelay": 2.0,
+            "minEnemiesAliveForNext": 0,
+            "spawns": [
+                {
+                    "posX": 2.0,
+                    "posY": -0.5,
+                    "entityId": 500,
+                    "spawnDelay": 0.5
+                },
+                {
+                    "posX": 2.0,
+                    "posY": -0.5,
+                    "entityId": 500,
+                    "spawnDelay": 1.5
+                }
+            ]
+        },
+        {
+            "spawnDelay": 2.0,
+            "minEnemiesAliveForNext": 0,
+            "spawns": [
+                {
+                    "posX": 3.0,
+                    "posY": -0.5,
+                    "entityId": 500,
+                    "spawnDelay": 0.5
+                },
+                {
+                    "posX": 3.0,
+                    "posY": -0.5,
+                    "entityId": 500,
+                    "spawnDelay": 1.5
+                }
+            ]
+        }
+    ]
+}
