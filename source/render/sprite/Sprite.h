@@ -7,6 +7,7 @@
 
 #include "render/Texture.h"
 #include "glm/vec2.hpp"
+#include "glm/vec4.hpp"
 #include "glm/mat3x3.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "render/buffer/GlBufferWrapper.h"
@@ -54,11 +55,14 @@ public:
 
     void bind() const;
     void onRender() const;
+    void drawFrame(glm::vec2 position, unsigned int row, unsigned int column, bool inverted, const glm::vec4& tint, float alpha) const;
 
     glm::vec2 translate = {0,0};
     glm::vec2 scale = {1.0,1.0};
     float rotation = 0;
     bool invertTex = false;
+    glm::vec4 tint = {1.0, 1.0, 1.0, 0.0};
+    float alpha = 1.0f;
 
     SpriteStateMachine stateMachine;
     friend Entity;

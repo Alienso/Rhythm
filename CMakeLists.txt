@@ -13,7 +13,7 @@ project(Rhythm)
 set(CMAKE_CXX_STANDARD 17)
 
 if (WIN32)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic -Wno-unused-parameter -g -O0 -D_GLIBCXX_DEBUG -D_GLIBCXX_ASSERTIONS ")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic -Wno-unused-parameter -g -O0 -D_GLIBCXX_DEBUG -D_GLIBCXX_ASSERTIONS")
 endif(WIN32)
 if (UNIX)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic -Wno-unused-parameter -g -O0 -fsanitize=address -fsanitize=undefined")
@@ -46,6 +46,7 @@ add_executable(Rhythm main.cpp
         source/render/Shader.cpp source/render/Shader.h
 
         source/Rhythm.cpp source/Rhythm.h
+        source/gameplay/GameClock.h
         source/reference/Global.h source/manager/AssetManager.h
         source/level/Level.cpp source/level/Level.h
         source/reference/Configuration.cpp source/reference/Configuration.h
@@ -75,6 +76,8 @@ add_executable(Rhythm main.cpp
         source/physics/RayTrace.cpp source/physics/RayTrace.h
         source/weapon/WeaponBase.cpp source/weapon/WeaponBase.h
         source/weapon/PistolWeapon.cpp source/weapon/PistolWeapon.h
+        source/weapon/ShotgunWeapon.cpp source/weapon/ShotgunWeapon.h
+        source/weapon/MeleeWeapon.cpp source/weapon/MeleeWeapon.h
         source/sound/BeatOffsetType.cpp source/sound/BeatOffsetType.h
         source/level/Tile.cpp source/level/Tile.h
         source/Camera.cpp source/Camera.h
@@ -83,6 +86,8 @@ add_executable(Rhythm main.cpp
         source/level/LevelLoader.cpp source/level/LevelLoader.h
         source/gameplay/RhythmMultiplier.cpp source/gameplay/RhythmMultiplier.h
         source/manager/BeatManager.cpp source/manager/BeatManager.h
+        source/manager/EntityRegistry.cpp
+        source/manager/EntityRegistry.h
 )
 
 if (WIN32)
@@ -92,10 +97,5 @@ if (UNIX)
     target_link_libraries(Rhythm glad::glad imgui::imgui glfw GL X11 pthread portaudio)
 endif(UNIX)
 
-add_custom_command(TARGET Rhythm PRE_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${PROJECT_SOURCE_DIR}/shader $<TARGET_FILE_DIR:Rhythm>/shader)
-
-add_custom_command(TARGET Rhythm PRE_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${PROJECT_SOURCE_DIR}/resource $<TARGET_FILE_DIR:Rhythm>/resource)
+#Game reads resource and shader folders directly from the project, so they don't have to be copied on every build
+set_source_files_properties(main.cpp PROPERTIES COMPILE_DEFINITIONS "PROJECT_ROOT=\"${PROJECT_SOURCE_DIR}\"")

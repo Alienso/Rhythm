@@ -8,6 +8,7 @@
 
 #include "render/sprite/Sprite.h"
 #include "entity/Entity.h"
+#include "level/Tile.h"
 
 class PhysicsEngine {
 
@@ -17,16 +18,23 @@ public:
     void onUpdate(float deltaTime);
     void registerEntity(Entity* entity);
     void removeEntity(Entity* entity);
-    void registerCollisionBox(AxisAlignedBB box);
+    void registerTerrainTiles(std::vector<std::vector<TileInstance>>& terrainTiles);
     void deleteAllCollisionBoxes();
 
     [[nodiscard]] const std::vector<AxisAlignedBB>& getCollisionBoxes() const;
 
 private:
     std::vector<Entity*> physicsEntities;
-    std::vector<AxisAlignedBB> terrainCollisionBoxes;
 
-    void limitEntitySpeed(Entity *entity);
+    //Both of these 2 need to be in sync.
+    std::vector<AxisAlignedBB> terrainCollisionBoxes; //This one is for path tracing (projectiles)
+    std::vector<std::vector<TileInstance>> terrainTiles; //This one is for collisions (optimization)
+
+    int rowCount = 0;
+    int columnCount = 0;
+
+    static void limitEntitySpeed(Entity *entity);
+    void resolveCollision(Entity* entity, float& dx, float& dy);
 };
 
 

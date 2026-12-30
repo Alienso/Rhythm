@@ -6,9 +6,9 @@
 #include "entity/enemy/Nightmare.h"
 #include "reference/Global.h"
 
-EntityManager::EntityManager() : player() {
+EntityManager::EntityManager() : player( {1.75, -0.80 }) {
     Global::entityManger = this;
-    entitiesToDeSpawn.reserve(5);
+    entitiesToDeSpawn.reserve(10);
 }
 
 EntityManager::~EntityManager() {
@@ -19,6 +19,7 @@ EntityManager::~EntityManager() {
 
 void EntityManager::spawnEntity(EntityLiving *entity) {
     this->loadedEntities.push_back(entity);
+    Global::physicsEngine->registerEntity(entity);
 }
 
 void EntityManager::onUpdate(float deltaTime) {

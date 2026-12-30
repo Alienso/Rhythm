@@ -18,7 +18,7 @@ UiRenderer::UiRenderer() {
 
     multiplierFlame.translate= {0.0,0.8};
     multiplierFlame.scale = {0.2,0.2};
-    multiplierFlame.stateMachine.animationSpeed = 0.95f;
+    multiplierFlame.stateMachine.setDuration(0.95f);
 }
 
 void UiRenderer::onRender() {

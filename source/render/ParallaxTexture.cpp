@@ -8,15 +8,15 @@
 #include "reference/Reference.h"
 #include <cassert>
 
-ParallaxTexture::ParallaxTexture(std::vector<const char *> paths, std::vector<float> speedModifiers) {
+ParallaxTexture::ParallaxTexture(const std::vector<Texture*>& textures, const std::vector<float>& speedModifiers) :
+    textures(textures),
+    speedModifiers(speedModifiers) {
 
-    assert(paths.size() == speedModifiers.size());
+    assert(textures.size() == speedModifiers.size());
 
     this->glBuffers.reserve(speedModifiers.size());
 
     for (size_t i=0; i<speedModifiers.size(); i++) {
-
-        textures.push_back(new Texture(paths[i], GL_RGBA));
 
         const float aspectRatio = (float)textures[i]->width / (float)textures[i]->height;
         float vertices[24] = {
@@ -31,15 +31,9 @@ ParallaxTexture::ParallaxTexture(std::vector<const char *> paths, std::vector<fl
         };
 
         this->aspectRatios.push_back(aspectRatio);
-        this->speedModifiers.push_back(speedModifiers[i]);
         this->offsets.push_back(0);
         this->glBuffers.emplace_back(vertices, sizeof (vertices) / sizeof(float));
     }
-}
-
-ParallaxTexture::~ParallaxTexture() {
-    for (Texture* tex : textures)
-        delete tex;
 }
 
 void ParallaxTexture::translate(float x) {

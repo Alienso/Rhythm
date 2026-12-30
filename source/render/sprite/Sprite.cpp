@@ -30,19 +30,25 @@ void Sprite::bind() const {
 }
 
 void Sprite::onRender() const {
+    drawFrame(parent != nullptr ? translate + parent->pos() : translate, stateMachine.getRow(), stateMachine.getAnimationFrame(), invertTex, tint, alpha);
+}
+
+void Sprite::drawFrame(glm::vec2 position, unsigned int row, unsigned int column, bool inverted, const glm::vec4& tint, float alpha) const {
     Shader* shader = Shaders::SPRITE;
     shader->use();
     bind();
     shader->setInt("texture1", 0);
-    shader->setVec2("translation", parent != nullptr ? translate + parent->pos() : translate);
+    shader->setVec2("translation", position);
     shader->setFloat("rotation", rotation);
     shader->setVec2("scale", scale);
     shader->setVec2("cameraOffset", Global::camera->getOffset());
-    shader->setUInt("column", stateMachine.getAnimationFrame());
+    shader->setUInt("column", column);
     shader->setUInt("columnMax", stateMachine.getTextureWidth());
-    shader->setUInt("row", stateMachine.getState());
+    shader->setUInt("row", row);
     shader->setUInt("rowMax", stateMachine.getStateCount());
-    shader->setBool("invertTex", invertTex);
+    shader->setBool("invertTex", inverted);
+    shader->setVec4("tint", tint);
+    shader->setFloat("alpha", alpha);
     shader->setFloat("time", (float)glfwGetTime());
 
     glDrawArrays(GL_TRIANGLES, 0, 6);

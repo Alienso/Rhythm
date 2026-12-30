@@ -23,6 +23,7 @@ public:
     static inline Camera* camera = nullptr;
     static inline Level* currentLevel = nullptr;
 
+    static inline AssetManager<Texture>* textureManager = nullptr;
     static inline AssetManager<Tile>* tileManager = nullptr;
     static inline EntityManager* entityManger = nullptr;
     static inline PhysicsEngine* physicsEngine = nullptr;

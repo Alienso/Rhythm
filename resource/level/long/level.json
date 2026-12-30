@@ -1,0 +1,7 @@
+{
+  "backgroundParallax": "background_parallax.json",
+  "geometry": "level.geo",
+  "rooms": [
+    "rooms/1.json"
+  ]
+}

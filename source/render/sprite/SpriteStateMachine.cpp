@@ -3,28 +3,54 @@
 //
 
 #include "SpriteStateMachine.h"
-#include "GLFW/glfw3.h"
+#include "gameplay/GameClock.h"
+#include "manager/BeatManager.h"
 
+#include <algorithm>
+#include <cassert>
+#include <cmath>
 #include <utility>
 
-SpriteStateMachine::SpriteStateMachine() {
-    startTime = (float)glfwGetTime();
-    textureCountForStates.push_back(1);
+SpriteStateMachine::SpriteStateMachine() : clips(1), startTime(GameClock::now()) {
+
 }
 
-SpriteStateMachine::SpriteStateMachine(unsigned int stateCount, unsigned int textureWidth) : stateCount(stateCount), textureWidth(textureWidth) {
-    startTime = (float)glfwGetTime();
+SpriteStateMachine::SpriteStateMachine(unsigned int stateCount, unsigned int textureWidth) : stateCount(stateCount), clips(1), textureWidth(textureWidth), startTime(GameClock::now()) {
+
 }
 
-void SpriteStateMachine::changeState(unsigned int state) {
-    if (state == this->state)
+void SpriteStateMachine::changeState(unsigned int newState) {
+    assert(newState < clips.size());
+    if (newState == state)
         return;
-    startTime = (float)glfwGetTime();
-    this->state = state;
+    const AnimationClip& current = clips[state];
+    if (!current.loop && !isFinished() && clips[newState].priority < current.priority)
+        return;
+    restart(newState);
+}
+
+void SpriteStateMachine::restart(unsigned int newState, float durationSeconds) {
+    assert(newState < clips.size());
+    state = newState;
+    startTime = GameClock::now();
+    currentDuration = durationSeconds > 0 ? durationSeconds : getDuration(newState);
+    reversed = false;
+}
+
+void SpriteStateMachine::setTimeLeft(float seconds) {
+    float progress = (GameClock::now() - startTime) / currentDuration;
+    if (progress >= 1.0f)
+        return;
+    currentDuration = seconds / (1.0f - progress);
+    startTime = GameClock::now() - progress * currentDuration;
 }
 
 unsigned int SpriteStateMachine::getState() const {
     return state;
+}
+
+unsigned int SpriteStateMachine::getRow() const {
+    return clips[state].row;
 }
 
 unsigned int SpriteStateMachine::getStateCount() const {
@@ -32,13 +58,53 @@ unsigned int SpriteStateMachine::getStateCount() const {
 }
 
 unsigned int SpriteStateMachine::getAnimationFrame() const {
-    return (unsigned int)(((float)glfwGetTime() - startTime) / (animationSpeed / (float)textureCountForStates[state])) % textureCountForStates[state];
-}
+    const AnimationClip& clip = clips[state];
 
-void SpriteStateMachine::setTexturesCount(std::vector<unsigned int> textureCount) {
-    this->textureCountForStates = std::move(textureCount);
+    float progress;
+    if (clip.loop && clip.beatSynced)
+        progress = BeatManager::getCurrentBeat() / clip.duration;
+    else
+        progress = (GameClock::now() - startTime) / currentDuration;
+
+    if (clip.loop)
+        progress -= std::floor(progress);
+
+    unsigned int frame = std::min((unsigned int)(std::max(progress, 0.0f) * (float)clip.frameCount), clip.frameCount - 1);
+    return clip.firstFrame + (reversed ? clip.frameCount - 1 - frame : frame);
 }
 
 unsigned int SpriteStateMachine::getTextureWidth() const {
     return textureWidth;
+}
+
+bool SpriteStateMachine::isFinished() const {
+    return !clips[state].loop && GameClock::now() - startTime >= currentDuration;
+}
+
+float SpriteStateMachine::getDuration(unsigned int state) const {
+    const AnimationClip& clip = clips[state];
+    return clip.beatSynced ? clip.duration * BeatManager::getSecondsPerBeat() : clip.duration;
+}
+
+void SpriteStateMachine::setClips(std::vector<AnimationClip> newClips) {
+    assert(!newClips.empty());
+    clips = std::move(newClips);
+    restart(0);
+}
+
+void SpriteStateMachine::setTexturesCount(const std::vector<unsigned int>& textureCount) {
+    std::vector<AnimationClip> newClips;
+    for (unsigned int i = 0; i < textureCount.size(); i++)
+        newClips.push_back({i, textureCount[i]});
+    setClips(std::move(newClips));
+}
+
+void SpriteStateMachine::setDuration(float seconds) {
+    for (AnimationClip& clip : clips)
+        clip.duration = seconds;
+    currentDuration = getDuration(state);
+}
+
+void SpriteStateMachine::setReversed(bool reversed) {
+    this->reversed = reversed;
 }

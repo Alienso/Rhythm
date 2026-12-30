@@ -28,6 +28,7 @@ RayTraceResult RayTracer::rayTrace(glm::vec2 pos, glm::vec2 dest){
     glm::vec2 kn = {k, n};
 
     for (EntityLiving* entity : Global::entityManger->loadedEntities){
+        if (!entity->isAlive) continue;
         float dist = intersect(pos, rayDir, kn, entity->collisionBB);
         if (dist < closest){
             closest = dist;
@@ -36,7 +37,7 @@ RayTraceResult RayTracer::rayTrace(glm::vec2 pos, glm::vec2 dest){
         }
     }
 
-    for (const AxisAlignedBB& aabb : Global::physicsEngine->getCollisionBoxes()){
+    for (const AxisAlignedBB& aabb : Global::physicsEngine->getCollisionBoxes()) {
         float dist = intersect(pos, rayDir, kn, aabb);
         if (dist < closest){
             closest = dist;

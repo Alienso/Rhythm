@@ -11,8 +11,7 @@
 
 class ParallaxTexture {
 public:
-    explicit ParallaxTexture(std::vector<const char*> paths, std::vector<float> speedModifiers);
-    ~ParallaxTexture();
+    ParallaxTexture(const std::vector<Texture*>& textures, const std::vector<float>& speedModifiers);
 
     void translate(float x);
     void onRender() const;

@@ -30,12 +30,15 @@ public:
     static void onUpdate();
     static BeatTimeFrame& getCurrentFrame();
     static float getCurrentOffset();
+    static float getCurrentBeat(); //Position in the song measured in beats. Whole numbers are exactly on the beat
+    static float getSecondsPerBeat();
+    static float getTimeToBeat(int beatCount); //Seconds until the count-th upcoming beat
 
 private:
     BeatManager() = default;
 
     static inline SoundInstance* soundInstance = nullptr;
-    static inline int currentFramIndex = 0;
+    static inline int currentFrameIndex = 0;
     static inline std::vector<BeatTimeFrame> beatFrames = {};
 
 };

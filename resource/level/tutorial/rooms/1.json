@@ -4,14 +4,14 @@
         "minEnemiesAliveForNext": 0,
         "spawns": [
             {
-                "posX": 1.0,
-                "posY": 0.0,
+                "posX": 2.0,
+                "posY": -0.5,
                 "entityId": 500,
                 "spawnDelay": 0.5
             },
             {
-                "posX": 0.0,
-                "posY": 0.0,
+                "posX": 2.0,
+                "posY": -0.5,
                 "entityId": 500,
                 "spawnDelay": 1.5
             }
@@ -22,14 +22,14 @@
         "minEnemiesAliveForNext": 0,
         "spawns": [
             {
-                "posX": 1.0,
-                "posY": 0.0,
+                "posX": 3.0,
+                "posY": -0.5,
                 "entityId": 500,
                 "spawnDelay": 0.5
             },
             {
-                "posX": 0.0,
-                "posY": 0.0,
+                "posX": 3.0,
+                "posY": -0.5,
                 "entityId": 500,
                 "spawnDelay": 1.5
             }

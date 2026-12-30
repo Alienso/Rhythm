@@ -5,7 +5,6 @@
 #include "InputHandler.h"
 #include "reference/Configuration.h"
 #include "reference/Global.h"
-#include "render/sprite/SpriteStates.h"
 #include "Rhythm.h"
 #include "manager/BeatManager.h"
 
@@ -61,13 +60,24 @@ void InputHandler::processMouseClickInput() {
         return;
     }
 
-    if (glfwGetMouseButton(app->window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
+    static bool leftReleased = true;
+    bool leftPressed = glfwGetMouseButton(app->window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+    if (leftPressed && leftReleased) {
         if (Global::player->canAttack()) {
             float currentOffset = BeatManager::getCurrentOffset();
             BeatOffsetType* beatOffset = BeatOffsetType::from(currentOffset);
             Global::player->attack(beatOffset);
+        } else if (Global::player->currentWeapon->getAmmo() == 0) {
+            Global::player->currentWeapon->startReload();
         }
     }
+    leftReleased = !leftPressed;
+
+    static bool rightReleased = true;
+    bool rightPressed = glfwGetMouseButton(app->window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
+    if (rightPressed && rightReleased)
+        Global::player->meleeAttack(BeatOffsetType::from(BeatManager::getCurrentOffset()));
+    rightReleased = !rightPressed;
 }
 
 void InputHandler::processKeyboardInput(double deltaTime) {
@@ -85,37 +95,32 @@ void InputHandler::processKeyboardInput(double deltaTime) {
 
     Player& player = *Global::player;
 
-    if (glfwGetKey(app->window, GLFW_KEY_A) == GLFW_PRESS) {
-        player.movementVec.x = -1.0f;
-        player.sprite.invertTex = true;
-        if (player.sprite.stateMachine.getState() != PLAYER_JUMP)
-            player.sprite.stateMachine.changeState(PLAYER_RUN);
-    }
-    if (glfwGetKey(app->window, GLFW_KEY_D) == GLFW_PRESS) {
-        player.movementVec.x = 1.0f;
-        player.sprite.invertTex = false;
-        if (player.sprite.stateMachine.getState() != PLAYER_JUMP)
-            player.sprite.stateMachine.changeState(PLAYER_RUN);
-    }
-    else if(glfwGetKey(app->window, GLFW_KEY_A) == GLFW_RELEASE) {
-        player.movementVec.x = 0;
-        if (player.sprite.stateMachine.getState() != PLAYER_JUMP)
-        player.sprite.stateMachine.changeState(PLAYER_IDLE);
-    }
-    if (glfwGetKey(app->window, GLFW_KEY_SPACE) == GLFW_PRESS) {
-        if (player.onGround) {
-            player.movementVec.y = Configuration::jumpStrength;
-            player.onGround = false;
-            player.sprite.stateMachine.changeState(PLAYER_JUMP);
-        }
-    }else if (glfwGetKey(app->window, GLFW_KEY_SPACE) == GLFW_RELEASE){
-        if (player.movementVec.y > 0) //This does need to occur only once
-            player.movementVec.y /= Configuration::jumpBounciness;
-    }
-    if (player.onGround){
-        if (player.movementVec.x == 0 && player.movementVec.y == 0)
-            player.sprite.stateMachine.changeState(PLAYER_IDLE);
-        else
-            player.sprite.stateMachine.changeState(PLAYER_RUN);
-    }
+    if (glfwGetKey(app->window, GLFW_KEY_D) == GLFW_PRESS)
+        player.setMoveInput(1.0f);
+    else if (glfwGetKey(app->window, GLFW_KEY_A) == GLFW_PRESS)
+        player.setMoveInput(-1.0f);
+    else
+        player.setMoveInput(0.0f);
+
+    if (glfwGetKey(app->window, GLFW_KEY_SPACE) == GLFW_PRESS)
+        player.jump();
+    else
+        player.releaseJump();
+
+    static bool shiftReleased = true;
+    bool shiftPressed = glfwGetKey(app->window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
+    if (shiftPressed && shiftReleased)
+        player.dash();
+    shiftReleased = !shiftPressed;
+
+    if (glfwGetKey(app->window, GLFW_KEY_1) == GLFW_PRESS)
+        player.equip(Weapons::PISTOL);
+    if (glfwGetKey(app->window, GLFW_KEY_2) == GLFW_PRESS)
+        player.equip(Weapons::SHOTGUN);
+
+    static bool reloadReleased = true;
+    bool reloadPressed = glfwGetKey(app->window, GLFW_KEY_R) == GLFW_PRESS;
+    if (reloadPressed && reloadReleased)
+        player.currentWeapon->onReloadPressed();
+    reloadReleased = !reloadPressed;
 }

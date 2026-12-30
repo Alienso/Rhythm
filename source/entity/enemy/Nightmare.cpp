@@ -4,16 +4,14 @@
 
 #include "Nightmare.h"
 #include "reference/Reference.h"
-#include "reference/Global.h"
 #include "entity/ai/AiTaskWalkToPlayer.h"
 
-Nightmare::Nightmare() : EntityLiving(Textures::NIGHTMARE) {
-    Global::physicsEngine->registerEntity(this);
-
+Nightmare::Nightmare(glm::vec2 pos) : EntityLiving(Textures::NIGHTMARE, pos) {
     sprite.scale = glm::vec2(0.3,0.2);
     sprite.stateMachine = SpriteStateMachine(3, 4);
     sprite.stateMachine.setTexturesCount({4,4,4});
-    sprite.stateMachine.animationSpeed = 0.7f;
+    commonStates[STATE_IDLE] = 0;
+    commonStates[STATE_MOVE] = 2;
 
     rebuildCollisionBoxes(); //TODO make this 2 phase initialization because this will call base impl
 
