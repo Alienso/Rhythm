@@ -12,6 +12,9 @@
 
 class Tile {
 public:
+    static constexpr float SIZE = 0.1f; //In world units. Screen is 2 units tall, so 20 tiles fit on it
+    static constexpr int ROWS_BELOW_ZERO = 10; //Bottom of the level is always at y = -1, taller levels only grow upwards
+
     Tile(unsigned int ID, Texture* texture, bool hasCollisionBox = true, bool hasHurtBox = false);
     Tile(unsigned int ID, Texture* texture, bool hasCollisionBox, bool hasHurtBox, glm::vec2 offset, glm::vec2 scale);
 

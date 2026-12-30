@@ -1,0 +1,26 @@
+[
+  {
+    "texture": 102,
+    "speed": 0.1
+  },
+  {
+    "texture": 103,
+    "speed": 0.3
+  },
+  {
+    "texture": 104,
+    "speed": 0.5
+  },
+  {
+    "texture": 105,
+    "speed": 0.6
+  },
+  {
+    "texture": 106,
+    "speed": 0.6
+  },
+  {
+    "texture": 107,
+    "speed": 1.0
+  }
+]

@@ -33,7 +33,7 @@ void PhysicsEngine::onUpdate(float deltaTime) {
 
         // Move in small steps. If entity moves too deep into a tile at once, floors get mistaken for walls and it falls through
         float distance = std::max(std::abs(entity->movementVec.x * entity->speedModifier), std::abs(entity->movementVec.y)) * deltaTime;
-        int steps = std::max((int)std::ceil(distance / (tileScale * maxStepInTiles)), 1);
+        int steps = std::max((int)std::ceil(distance / (Tile::SIZE * maxStepInTiles)), 1);
         float stepTime = deltaTime / (float)steps;
 
         for (int i = 0; i < steps; i++) {
@@ -56,24 +56,25 @@ void PhysicsEngine::resolveCollision(Entity* entity, float& dx, float& dy) {
 
     int minX, minY, maxX, maxY;
     if (dx > 0){
-        minX = (int)std::floor(entity->collisionBB.minX / tileScale);
-        maxX = (int)std::floor((entity->collisionBB.maxX + dx) / tileScale);
+        minX = (int)std::floor(entity->collisionBB.minX / Tile::SIZE);
+        maxX = (int)std::floor((entity->collisionBB.maxX + dx) / Tile::SIZE);
     } else {
-        minX = (int)std::floor((entity->collisionBB.minX + dx) / tileScale);
-        maxX = (int)std::floor(entity->collisionBB.maxX / tileScale);
+        minX = (int)std::floor((entity->collisionBB.minX + dx) / Tile::SIZE);
+        maxX = (int)std::floor(entity->collisionBB.maxX / Tile::SIZE);
     }
 
     if (dy > 0){
-        maxY = (int)std::floor(entity->collisionBB.minY / tileScale);
-        minY = (int)std::floor((entity->collisionBB.maxY + dy) / tileScale);
+        maxY = (int)std::floor(entity->collisionBB.minY / Tile::SIZE);
+        minY = (int)std::floor((entity->collisionBB.maxY + dy) / Tile::SIZE);
     } else {
-        maxY = (int)std::floor((entity->collisionBB.minY + dy) / tileScale);
-        minY = (int)std::floor(entity->collisionBB.maxY / tileScale);
+        maxY = (int)std::floor((entity->collisionBB.minY + dy) / Tile::SIZE);
+        minY = (int)std::floor(entity->collisionBB.maxY / Tile::SIZE);
     }
 
-    // Row 0 is at the top of the level (y = 1), while world y grows upwards
-    minY = std::max(rowCount / 2 - 1 - minY, 0);
-    maxY = std::min(rowCount / 2 - 1 - maxY, rowCount - 1);
+    // Row 0 is at the top of the level, while world y grows upwards
+    int zeroRow = rowCount - 1 - Tile::ROWS_BELOW_ZERO; // The one right above y = 0
+    minY = std::max(zeroRow - minY, 0);
+    maxY = std::min(zeroRow - maxY, rowCount - 1);
     minX = std::max(minX, 0);
     maxX = std::min(maxX, columnCount - 1);
 
@@ -138,10 +139,8 @@ void PhysicsEngine::removeEntity(Entity *entity) {
 void PhysicsEngine::registerTerrainTiles(std::vector<std::vector<TileInstance>>& terrainTiles_) {
     this->terrainTiles = terrainTiles_;
 
-    // Level is always 2 units tall (see LevelLoader), so tile size follows from the number of rows
     rowCount = (int)terrainTiles.size();
     columnCount = rowCount > 0 ? (int)terrainTiles[0].size() : 0;
-    tileScale = rowCount > 0 ? 2.0f / (float)rowCount : 1.0f;
 
     terrainCollisionBoxes.clear();
     terrainCollisionBoxes.reserve(1024);

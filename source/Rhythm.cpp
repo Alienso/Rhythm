@@ -167,6 +167,7 @@ void Rhythm::init() {
     uiRenderer = new UiRenderer();
     entityManager = new EntityManager();
 
+    Global::textureManager = &textureManager;
     Global::tileManager = &tileManager;
     Global::cursor = &uiRenderer->getCursor();
     Global::physicsEngine = physicsEngine;
@@ -204,9 +205,10 @@ void Rhythm::mainLoop() {
         level->onUpdate(diff);
         Global::camera->onUpdate(diff);
 
-        level->onRender();
+        level->onRenderBackground();
         entityManager->onRender();
         particleManager->onRender();
+        level->onRenderForeground();
         uiRenderer->onRender();
 
         lastTime = now;

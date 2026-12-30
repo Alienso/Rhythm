@@ -98,7 +98,10 @@ if __name__ == "__main__":
     with open(os.path.join(out, "level.geo"), "w", newline="\n") as f:
         f.write("\n".join("".join("%s;" % (t or "") for t in row) for row in grid))
     with open(os.path.join(out, "level.json"), "w", newline="\n") as f:
-        json.dump({"geometry": "level.geo", "rooms": ["rooms/1.json"]}, f, indent=2)
+        json.dump({"backgroundParallax": "background_parallax.json", "geometry": "level.geo", "rooms": ["rooms/1.json"]}, f, indent=2)
+    layers = [(102, .1), (103, .3), (104, .5), (105, .6), (106, .6), (107, 1.0)]  # ids from initTextures in Reference.cpp
+    with open(os.path.join(out, "background_parallax.json"), "w", newline="\n") as f:
+        json.dump([{"texture": i, "speed": s} for i, s in layers], f, indent=2)
     spawn = [{"posX": 1.0, "posY": 0.0, "entityId": 500, "spawnDelay": 0.5 + i} for i in range(2)]
     with open(os.path.join(out, "rooms", "1.json"), "w", newline="\n") as f:
         json.dump([{"spawnDelay": 2.0, "minEnemiesAliveForNext": 0, "spawns": spawn}] * 2, f, indent=4)

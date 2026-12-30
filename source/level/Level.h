@@ -12,41 +12,38 @@
 #include "render/sprite/SpriteInstanced.h"
 #include "Tile.h"
 #include "Room.h"
+#include "LevelLoader.h"
 
 class Level {
 public:
     explicit Level(const char* basePath);
     ~Level();
 
-    void onRender();
+    void onRenderBackground();
+    void onRenderForeground();
+    void onCameraMove(float x);
     void onUpdate(float deltaTime);
 
     Room& getCurrentRoom();
     static void increaseScore(unsigned int amount, float scoreMultiplier);
 
     static inline int score = 0;
-    float tileScale = 1.0;
-    ParallaxTexture background {
-        {
-            Textures::PARALLAX_SKY,
-            Textures::PARALLAX_FAR_CLOUDS,
-            Textures::PARALLAX_NEAR_CLOUDS,
-            Textures::PARALLAX_FAR_MOUNTAINS,
-            Textures::PARALLAX_MOUNTAINS,
-            Textures::PARALLAX_TREES
-        },
-        {
-            0.1f, 0.3f, 0.5f, 0.6f, 0.6f, 1.0f
-        }
-    }; //TODO this should be a parameter
 
 private:
+    ParallaxTexture backgroundParallax;
+    std::vector<SpriteInstanced> backgroundSprites;
     std::vector<SpriteInstanced> tileSprites;
+    std::vector<SpriteInstanced> foregroundSprites;
+    ParallaxTexture foregroundParallax;
+
     unsigned int currentRoomIndex = 0;
     std::vector<Room> rooms;
 
 private:
-    void loadTiles(std::string& path);
+    explicit Level(LevelData levelData);
+
+    static void createSprites(const std::vector<LevelSprite>& sprites, std::vector<SpriteInstanced>& result);
+    void createTileSprites(std::vector<TilePositions>& tilePositions);
 
 };
 

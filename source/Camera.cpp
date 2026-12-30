@@ -22,7 +22,7 @@ void Camera::onUpdate(float deltaTime) {
         viewOffset.x += (Global::player->pos().x - viewOffset.x) * (Global::player->pos().x - viewOffset.x) * Configuration::cameraFollowSpeed * deltaTime;
     }
     if (viewOffset.x != oldOffset) {
-        Global::currentLevel->background.translate((viewOffset.x - oldOffset) * Configuration::cameraBackgroundSpeed);
+        Global::currentLevel->onCameraMove((viewOffset.x - oldOffset) * Configuration::cameraBackgroundSpeed);
     }
 }
 

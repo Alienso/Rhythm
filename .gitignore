@@ -169,7 +169,11 @@ _deps
 
 IDEA.txt
 .idea/**
+imgui.ini
 cmake-build-debug/**
 vcpkg_installed/**
-resource/**
-imgui.ini
+resource/reference/**
+resource/sound/**
+resource/texture/**
+resource/icon.png
+

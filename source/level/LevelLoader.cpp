@@ -7,125 +7,151 @@
 #include "manager/EntityRegistry.h"
 
 #include <nlohmann/json.hpp>
+#include <algorithm>
 #include <fstream>
-#include <cstdio>
+#include <unordered_map>
 
-//Used for sprite vertices
-inline static void normalizeToRenderingTilePosition(glm::vec2& position, Tile* tile, float scale){
-    position.x += tile->offset.x;
-    position.y -= tile->offset.y;
-    position *= scale;
-    position.x -= - scale / 2;
-    position.y -= 1 - scale / 2;
-    position.y *= -1;
+static constexpr float pixelsPerTile = 32.0f; //Sprites are drawn at the same pixel density as tiles
+
+LevelData LevelLoader::load(const std::string& basePath) {
+    nlohmann::json level = readJson(basePath + "level.json");
+    LevelData levelData;
+
+    if (level.contains("backgroundParallax"))
+        levelData.backgroundParallax = loadParallax(basePath + level["backgroundParallax"].get<std::string>());
+    if (level.contains("backgroundSprites"))
+        levelData.backgroundSprites = loadSprites(basePath + level["backgroundSprites"].get<std::string>());
+
+    loadGeometry(basePath + level["geometry"].get<std::string>(), levelData);
+
+    if (level.contains("foregroundSprites"))
+        levelData.foregroundSprites = loadSprites(basePath + level["foregroundSprites"].get<std::string>());
+    if (level.contains("foregroundParallax"))
+        levelData.foregroundParallax = loadParallax(basePath + level["foregroundParallax"].get<std::string>());
+
+    //TODO entities
+
+    for (const auto& roomPath : level["rooms"])
+        levelData.rooms.push_back(loadRoom(basePath + roomPath.get<std::string>()));
+
+    return levelData;
 }
 
-//Used for AABB calculations
-inline static void normalizeToPhysicalTilePosition(glm::vec2& position, Tile* tile, float scale){
-    position.x += tile->offset.x;
-    position.y += tile->offset.y;
-    position.y -= 1.0f / scale - 1.0f;
-    position.y *= -1;
+nlohmann::json LevelLoader::readJson(const std::string& path) {
+    std::ifstream inputFile(path);
+    if (!inputFile.is_open()) {
+        std::cout << "Could not open file: " << path << '\n';
+        exit(1);
+    }
+    return nlohmann::json::parse(inputFile);
 }
 
-LevelGeometryData LevelLoader::loadGeometryData(std::string& path) {
+//Decorations are not essential, so a wrong id only leaves out that one instead of closing the game
+Texture* LevelLoader::readTexture(const nlohmann::json& json, const char* key, const std::string& path) {
+    const nlohmann::json& id = json.at(key);
+    Texture* texture = id.is_number_unsigned() ? Global::textureManager->findAsset(id.get<unsigned int>()) : nullptr;
+    if (texture == nullptr)
+        std::cerr << path << ": skipping " << id << ", there is no texture with that id\n";
+    return texture;
+}
+
+ParallaxData LevelLoader::loadParallax(const std::string& path) {
+    ParallaxData parallax;
+    for (const auto& layerJson : readJson(path)) {
+        Texture* texture = readTexture(layerJson, "texture", path);
+        if (texture == nullptr)
+            continue;
+        parallax.textures.push_back(texture);
+        parallax.speedModifiers.push_back(layerJson.at("speed").get<float>());
+    }
+    return parallax;
+}
+
+std::vector<LevelSprite> LevelLoader::loadSprites(const std::string& path) {
+    std::vector<LevelSprite> sprites;
+    for (const auto& spriteJson : readJson(path)) {
+        Texture* texture = readTexture(spriteJson, "id", path);
+        if (texture == nullptr)
+            continue;
+        glm::vec2 pos = {spriteJson.at("posX").get<float>(), spriteJson.at("posY").get<float>()};
+        glm::vec2 size = glm::vec2(texture->width, texture->height) / pixelsPerTile * Tile::SIZE * spriteJson.value("scale", 1.0f);
+        sprites.push_back({texture, pos, size});
+    }
+    return sprites;
+}
+
+void LevelLoader::loadGeometry(const std::string& path, LevelData& levelData) {
     std::ifstream inputFile(path);
     if (!inputFile.is_open()) {
         std::cout << "Could not open file: " << path << '\n';
         exit(1);
     }
 
-    LevelGeometryData levelGeometryData;
-    std::unordered_map<unsigned int, TilePositions> backgroundSprites;
-    std::unordered_map<unsigned int, TilePositions> foregroundSprites;
-    /* Maybe separate this 2 to 3 layers - Background, Middle ground and Foreground
-     * What is background now should be middle ground.
-     * There should not be any collision detection except in middle ground
-     */
-    size_t nRows;
-
+    //Number of rows has to be known before positions are calculated, since the last row is always at the bottom of the level
+    std::vector<std::vector<Tile*>> grid;
+    size_t columnCount = 0;
     std::string line;
-    size_t startIndex, endIndex;
-
-    nRows = 20; //TODO
-    float scale = 2.0f/(float)nRows;
-    std::vector<std::vector<TileInstance>> terrainTiles;
-
-    for(int i = 0; std::getline(inputFile, line); i++) {
-
-        startIndex = 0;
-        terrainTiles.emplace_back();
-
-        for(int j = 0; ; j++) {
-            endIndex = line.find(';', startIndex);
-            if (endIndex == startIndex) { // There is no tile at this position (;;)
-                startIndex = endIndex + 1;
-
-                Tile* tile = Tiles::BLANK;
-                glm::vec2 position = {j, i};
-                normalizeToPhysicalTilePosition(position, tile, scale);
-                glm::vec2 scaleVec = {scale, scale};
-                terrainTiles[i].emplace_back(tile, position, scaleVec);
-                continue;
-            }
-
-            if (endIndex == std::string::npos) break;
-            unsigned int id = std::stoi(line.substr(startIndex, endIndex - startIndex));
+    while (std::getline(inputFile, line)) {
+        std::vector<Tile*> row;
+        size_t startIndex = 0, endIndex;
+        while ((endIndex = line.find(';', startIndex)) != std::string::npos) {
+            if (endIndex == startIndex) // There is no tile at this position (;;)
+                row.push_back(Tiles::BLANK);
+            else
+                row.push_back(Global::tileManager->getAsset(std::stoi(line.substr(startIndex, endIndex - startIndex))));
             startIndex = endIndex + 1;
-
-            // Tile exists in this pos
-            Tile* tile = Global::tileManager->getAsset(id);
-            if (backgroundSprites.find(id) == backgroundSprites.end())
-                backgroundSprites[id] = TilePositions{tile};
-
-            glm::vec2 position = {j, i};
-            normalizeToRenderingTilePosition(position, tile, scale);
-            backgroundSprites[id].positions.emplace_back(position.x, position.y);
-
-            position = {j, i};
-            normalizeToPhysicalTilePosition(position, tile, scale);
-            glm::vec2 scaleVec = {scale, scale};
-            terrainTiles[i].emplace_back(tile, position, scaleVec);
         }
+        if (row.empty())
+            continue;
+        columnCount = std::max(columnCount, row.size());
+        grid.push_back(row);
     }
 
-    Global::physicsEngine->registerTerrainTiles(terrainTiles);
-    levelGeometryData.backgroundSpritePositions = backgroundSprites;
-    levelGeometryData.foregroundSpritePositions = {};
-    levelGeometryData.nRows = nRows;
-    return levelGeometryData;
+    std::unordered_map<Tile*, size_t> positionIndices;
+    const int rowCount = (int)grid.size();
+
+    for (int i = 0; i < rowCount; i++) {
+        grid[i].resize(columnCount, Tiles::BLANK);
+        levelData.tiles.emplace_back();
+        levelData.tiles[i].reserve(columnCount);
+
+        for (int j = 0; j < (int)columnCount; j++) {
+            Tile* tile = grid[i][j];
+            glm::vec2 cell = {j, rowCount - 1 - i - Tile::ROWS_BELOW_ZERO}; //Bottom left corner, in tiles
+
+            //Vertical offset is only for the texture. Collision box always starts at the bottom of the cell
+            levelData.tiles[i].emplace_back(tile, glm::vec2{cell.x, cell.y - tile->offset.y}, glm::vec2{Tile::SIZE, Tile::SIZE});
+
+            if (tile == Tiles::BLANK)
+                continue;
+            auto [it, isNew] = positionIndices.try_emplace(tile, levelData.tilePositions.size());
+            if (isNew)
+                levelData.tilePositions.emplace_back(tile);
+            levelData.tilePositions[it->second].positions.push_back((cell + 0.5f + tile->offset) * Tile::SIZE);
+        }
+    }
 }
 
-void LevelLoader::loadRooms(const char* basePath, std::vector<std::string>& roomPaths , std::vector<Room> &rooms) {
+Room LevelLoader::loadRoom(const std::string& path) {
+    Room room;
 
-    for (std::string& path : roomPaths) {
-        std::ifstream inputFile(std::string(basePath) + path);
-        if (!inputFile.is_open()) {
-            std::cout << "Could not open file: " << path << '\n';
-            exit(1);
+    for (const auto& weaveJson : readJson(path)) {
+        float spawnDelay = weaveJson["spawnDelay"].get<float>();
+        int minEnemiesAliveForNext = weaveJson["minEnemiesAliveForNext"].get<int>();
+        std::vector<Spawn> spawns;
+
+        for (const auto& spawnJson : weaveJson["spawns"]) {
+            float posX = spawnJson["posX"].get<float>();
+            float posY = spawnJson["posY"].get<float>();
+            int entityId = spawnJson["entityId"].get<int>();
+            float waveSpawnDelay = spawnJson["spawnDelay"].get<float>();
+
+            EntityLiving* entity = EntityRegistry::getInstance(entityId, {posX, posY});
+
+            spawns.emplace_back(glm::vec2(posX, posY), entity, waveSpawnDelay);
         }
 
-        nlohmann::json roomJson = nlohmann::json::parse(inputFile);
-        Room room;
-
-        for (const auto& weaveJson : roomJson){
-            float spawnDelay = weaveJson["spawnDelay"].get<float>();
-            int minEnemiesAliveForNext = weaveJson["minEnemiesAliveForNext"].get<int>();
-            std::vector<Spawn> spawns;
-
-            for (const auto& spawnJson : weaveJson["spawns"]) {
-                float posX = spawnJson["posX"].get<float>();
-                float posY = spawnJson["posY"].get<float>();
-                int entityId = spawnJson["entityId"].get<int>();
-                float waveSpawnDelay = spawnJson["spawnDelay"].get<float>();
-
-                EntityLiving* entity = EntityRegistry::getInstance(entityId, {posX, posY});
-
-                spawns.emplace_back(glm::vec2(posX, posY), entity, waveSpawnDelay);
-            }
-
-            room.weaves.emplace_back(spawnDelay, minEnemiesAliveForNext, spawns);
-        }
-        rooms.push_back(room);
+        room.weaves.emplace_back(spawnDelay, minEnemiesAliveForNext, spawns);
     }
+    return room;
 }

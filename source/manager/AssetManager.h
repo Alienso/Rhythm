@@ -27,6 +27,12 @@ public:
         return assetsMap[id];
     }
 
+    //Same as getAsset, but returns nullptr if there is no such asset
+    [[nodiscard]] T* findAsset(unsigned int id) const {
+        auto it = assetsMap.find(id);
+        return it != assetsMap.end() ? it->second : nullptr;
+    }
+
     template<typename... Args>
     [[maybe_unused]] T* createAsset(Args&&... args){
         T* asset = new T(args...);
