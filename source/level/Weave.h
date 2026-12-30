@@ -25,7 +25,6 @@ public:
 
     float startDelay = 0;
     int minEnemiesAliveForNext = 0;
-    int enemiesLeft = 0;
     std::vector<Spawn> spawns;
 
 private:

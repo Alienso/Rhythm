@@ -21,6 +21,9 @@ Level::Level(LevelData levelData) :
     createSprites(levelData.foregroundSprites, foregroundSprites);
 
     Global::physicsEngine->registerTerrainTiles(levelData.tiles);
+
+    if (!rooms.empty())
+        rooms[0].start(); //TODO should be started by an event box
 }
 
 Level::~Level() {

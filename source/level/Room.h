@@ -9,27 +9,27 @@
 #include <glm/vec2.hpp>
 #include "Weave.h"
 
-enum RoomStatus{
-    PRE_WEAVE, WEAVE_IN_PROGRESS, POST_WEAVE, ROOM_FINISHED
+enum RoomStatus {
+    WAITING, WEAVE_DELAY, WEAVE_IN_PROGRESS, FINISHED
 };
 
 class Room {
 public:
-    Room();
-
     void onUpdate(float deltaTime);
-
-    Weave& getCurrentWeave();
+    void start();
+    void onEnemyDied();
+    [[nodiscard]] bool isLocked() const;
 
     glm::vec2 cameraBoundaries = {0,0}; //TODO
     std::vector<Weave> weaves;
 
 private:
     unsigned int currentWeaveIndex = 0;
-    float lastWeaveClearTime = 0.0f; //There can be a pause between clearing the weave and beginning of the next one
-    float currentWeaveStartTime = 0.0f;
-    RoomStatus status = PRE_WEAVE;
+    int enemiesAlive = 0;
+    float timer = 0.0f;
+    RoomStatus status = WAITING;
 
+    void changeStatus(RoomStatus newStatus);
 };
 
 

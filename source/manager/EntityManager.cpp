@@ -45,9 +45,10 @@ void EntityManager::scheduleDeSpawn(EntityLiving *entity, float time) {
 }
 
 void EntityManager::updateEntitiesToDeSpawn(float deltaTime) {
-    for (size_t i = 0; i < entitiesToDeSpawn.size(); i++){
+    for (size_t i = 0; i < entitiesToDeSpawn.size();) {
         entitiesToDeSpawn[i].timeToLive -= deltaTime;
         if (entitiesToDeSpawn[i].timeToLive > 0) {
+            i++;
             continue;
         }
 
@@ -63,12 +64,9 @@ void EntityManager::updateEntitiesToDeSpawn(float deltaTime) {
         entitiesToDeSpawn.erase(entitiesToDeSpawn.begin() + (int)i);
         Global::physicsEngine->removeEntity(copy); //TODO what if entity does not exist in physicsEngine.
 
-        Global::currentLevel->getCurrentRoom().getCurrentWeave().enemiesLeft--; //TODO This is not safe
-        assert(Global::currentLevel->getCurrentRoom().getCurrentWeave().enemiesLeft >= 0);
+        Global::currentLevel->getCurrentRoom().onEnemyDied();
 
         delete copy;
-        // This break is intentional, not sure why. Probably related to enemy waves.
-        // This shouldn't affect much since this will be called every frame
-        break;
+        //No i++ here, since the next entity has moved to the position of the erased one
     }
 }

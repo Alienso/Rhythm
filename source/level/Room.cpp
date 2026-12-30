@@ -3,66 +3,52 @@
 //
 
 #include "Room.h"
-#include <GLFW/glfw3.h>
+#include <cassert>
 
-Room::Room() {
-    currentWeaveIndex = 0;
-    currentWeaveStartTime = lastWeaveClearTime = (float)glfwGetTime();
-    /*
-     * TODO
-     * Room is constructed during LevelLoader::loadRooms. If loading takes longer than startDelay (2.0s from your file), the very first PRE_WEAVE check:
-     * if (timeNow - lastWeaveClearTime > currentWeave.startDelay)
-     * passes immediately on the first frame, skipping the intended delay.
-     */
+void Room::start() {
+    if (status == WAITING)
+        changeStatus(weaves.empty() ? FINISHED : WEAVE_DELAY);
+}
+
+void Room::changeStatus(RoomStatus newStatus) {
+    status = newStatus;
+    timer = 0.0f;
 }
 
 void Room::onUpdate(float deltaTime) {
-    Weave& currentWeave = getCurrentWeave();
-    float timeNow = (float)glfwGetTime();
-    switch (status) {
-        case PRE_WEAVE:
-            if (timeNow - lastWeaveClearTime > currentWeave.startDelay){
-                status = WEAVE_IN_PROGRESS;
-                currentWeaveStartTime = timeNow;
-            }
-            break;
-        case WEAVE_IN_PROGRESS:
-            if (currentWeave.enemiesLeft <= currentWeave.minEnemiesAliveForNext){
-                lastWeaveClearTime = (float)glfwGetTime();
-                status = POST_WEAVE;
-            }
-            if (currentWeave.getNextSpawn() != nullptr && timeNow - currentWeaveStartTime > currentWeave.getNextSpawn()->spawnDelay)
-                currentWeave.spawnNext();
+    if (status == WAITING || status == FINISHED)
+        return;
 
-            break;
-        case POST_WEAVE:
+    timer += deltaTime;
+    Weave& currentWeave = weaves[currentWeaveIndex];
 
-            /*
-             * This case has an issue
-             *
-             * currentWeave is bound at function entry to weaves[currentWeaveIndex].
-             * Force-spawning is correct. But when those force-spawned enemies die later, EntityManager does:
-             *          Global::currentLevel->getCurrentRoom().getCurrentWeave().enemiesLeft--;
-             * By that point currentWeaveIndex already points to the next weave.
-             * So deaths from force-spawned enemies decrement the wrong weave's enemiesLeft, potentially triggering the next weave to end before it even starts.
-             * Fix: Track which weave an entity belongs to at spawn time and use that for decrement, OR don't force-spawn remaining enemies — just clear them.
-             *
-             */
+    if (status == WEAVE_DELAY) {
+        if (timer >= currentWeave.startDelay)
+            changeStatus(WEAVE_IN_PROGRESS);
+        return;
+    }
 
-            while (currentWeave.getNextSpawn() != nullptr)
-                currentWeave.spawnNext(); // spawns from OLD weave
-            status = PRE_WEAVE;
+    while (currentWeave.getNextSpawn() != nullptr && timer >= currentWeave.getNextSpawn()->spawnDelay) {
+        currentWeave.spawnNext();
+        enemiesAlive++;
+    }
+    if (currentWeave.getNextSpawn() != nullptr)
+        return; //Weave can't end until everyone has spawned
 
-            if (currentWeaveIndex + 1 < weaves.size())
-                currentWeaveIndex++; // THEN advances to next weave
-            else status = ROOM_FINISHED;
-
-            break;
-        case ROOM_FINISHED:
-            break;
+    bool isLastWeave = currentWeaveIndex + 1 == weaves.size();
+    if (isLastWeave && enemiesAlive == 0) {
+        changeStatus(FINISHED);
+    } else if (!isLastWeave && enemiesAlive <= currentWeave.minEnemiesAliveForNext) {
+        currentWeaveIndex++;
+        changeStatus(WEAVE_DELAY);
     }
 }
 
-Weave &Room::getCurrentWeave() {
-    return weaves[currentWeaveIndex];
+void Room::onEnemyDied() {
+    enemiesAlive--;
+    assert(enemiesAlive >= 0);
+}
+
+bool Room::isLocked() const {
+    return status == WEAVE_DELAY || status == WEAVE_IN_PROGRESS;
 }
