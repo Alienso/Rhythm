@@ -82,7 +82,7 @@ add_executable(Rhythm main.cpp
         source/level/Tile.cpp source/level/Tile.h
         source/Camera.cpp source/Camera.h
         source/level/Room.cpp source/level/Room.h
-        source/level/Weave.cpp source/level/Weave.h
+        source/level/Weave.cpp source/level/Wave.h
         source/level/LevelLoader.cpp source/level/LevelLoader.h
         source/gameplay/RhythmMultiplier.cpp source/gameplay/RhythmMultiplier.h
         source/manager/BeatManager.cpp source/manager/BeatManager.h

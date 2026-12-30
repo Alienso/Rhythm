@@ -4,27 +4,27 @@
 
 #include <algorithm>
 
-#include "Weave.h"
+#include "Wave.h"
 #include "reference/Global.h"
 
-static int sortBySpawnDelay(const Spawn& x, const Spawn& y){
+static int sortBySpawnDelay(const EntitySpawn& x, const EntitySpawn& y){
     return x.spawnDelay < y.spawnDelay;
 }
 
-Spawn::Spawn(glm::vec2 pos, EntityLiving *entity, float spawnDelay) : pos(pos), entity(entity), spawnDelay(spawnDelay) {
+EntitySpawn::EntitySpawn(glm::vec2 pos, EntityLiving *entity, float spawnDelay) : pos(pos), entity(entity), spawnDelay(spawnDelay) {
 
 }
 
-Weave::Weave(float startDelay, int minEnemiesAlive, std::vector<Spawn> &spawns) : startDelay(startDelay), minEnemiesAliveForNext(minEnemiesAlive), spawns(spawns) {
+Wave::Wave(float startDelay, int minEnemiesAlive, std::vector<EntitySpawn> &spawns) : startDelay(startDelay), minEnemiesAliveForNext(minEnemiesAlive), spawns(spawns) {
     std::sort(this->spawns.begin(), this->spawns.end(), sortBySpawnDelay);
 }
 
-void Weave::spawnNext() {
+void Wave::spawnNext() {
     assert(currentSpawnIndex < spawns.size());
     Global::entityManger->spawnEntity(spawns[currentSpawnIndex++].entity);
 }
 
-Spawn* Weave::getNextSpawn() {
+EntitySpawn* Wave::getNextSpawn() {
     if (currentSpawnIndex >= spawns.size())
         return nullptr;
     return &spawns[currentSpawnIndex];

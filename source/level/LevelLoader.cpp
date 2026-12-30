@@ -135,12 +135,12 @@ void LevelLoader::loadGeometry(const std::string& path, LevelData& levelData) {
 Room LevelLoader::loadRoom(const std::string& path) {
     Room room;
 
-    for (const auto& weaveJson : readJson(path)) {
-        float spawnDelay = weaveJson["spawnDelay"].get<float>();
-        int minEnemiesAliveForNext = weaveJson["minEnemiesAliveForNext"].get<int>();
-        std::vector<Spawn> spawns;
+    for (const auto& waveJson : readJson(path)) {
+        float spawnDelay = waveJson["spawnDelay"].get<float>();
+        int minEnemiesAliveForNext = waveJson["minEnemiesAliveForNext"].get<int>();
+        std::vector<EntitySpawn> spawns;
 
-        for (const auto& spawnJson : weaveJson["spawns"]) {
+        for (const auto& spawnJson : waveJson["spawns"]) {
             float posX = spawnJson["posX"].get<float>();
             float posY = spawnJson["posY"].get<float>();
             int entityId = spawnJson["entityId"].get<int>();
@@ -151,7 +151,7 @@ Room LevelLoader::loadRoom(const std::string& path) {
             spawns.emplace_back(glm::vec2(posX, posY), entity, waveSpawnDelay);
         }
 
-        room.weaves.emplace_back(spawnDelay, minEnemiesAliveForNext, spawns);
+        room.waves.emplace_back(spawnDelay, minEnemiesAliveForNext, spawns);
     }
     return room;
 }

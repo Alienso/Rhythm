@@ -2,34 +2,34 @@
 // Created by Alienso on 20.4.2025.
 //
 
-#ifndef RHYTHM_WEAVE_H
-#define RHYTHM_WEAVE_H
+#ifndef RHYTHM_WAVE_H
+#define RHYTHM_WAVE_H
 
 #include <vector>
 #include <glm/vec2.hpp>
 #include "entity/EntityLiving.h"
 
-struct Spawn{
-    Spawn(glm::vec2 pos, EntityLiving* entity, float spawnDelay);
+struct EntitySpawn {
+    EntitySpawn(glm::vec2 pos, EntityLiving* entity, float spawnDelay);
     glm::vec2 pos;
     EntityLiving* entity;
     float spawnDelay = 0;
 };
 
-class Weave {
+class Wave {
 public:
-    Weave(float startDelay, int minEnemiesAlive, std::vector<Spawn>& spawns);
+    Wave(float startDelay, int minEnemiesAlive, std::vector<EntitySpawn>& spawns);
 
     void spawnNext();
-    Spawn* getNextSpawn();
+    EntitySpawn* getNextSpawn();
 
     float startDelay = 0;
     int minEnemiesAliveForNext = 0;
-    std::vector<Spawn> spawns;
+    std::vector<EntitySpawn> spawns;
 
 private:
     unsigned int currentSpawnIndex = 0;
 };
 
 
-#endif //RHYTHM_WEAVE_H
+#endif //RHYTHM_WAVE_H

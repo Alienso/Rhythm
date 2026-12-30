@@ -7,7 +7,7 @@
 
 void Room::start() {
     if (status == WAITING)
-        changeStatus(weaves.empty() ? FINISHED : WEAVE_DELAY);
+        changeStatus(waves.empty() ? FINISHED : WAVE_DELAY);
 }
 
 void Room::changeStatus(RoomStatus newStatus) {
@@ -20,27 +20,27 @@ void Room::onUpdate(float deltaTime) {
         return;
 
     timer += deltaTime;
-    Weave& currentWeave = weaves[currentWeaveIndex];
+    Wave& currentWave = waves[currentWaveIndex];
 
-    if (status == WEAVE_DELAY) {
-        if (timer >= currentWeave.startDelay)
-            changeStatus(WEAVE_IN_PROGRESS);
+    if (status == WAVE_DELAY) {
+        if (timer >= currentWave.startDelay)
+            changeStatus(WAVE_IN_PROGRESS);
         return;
     }
 
-    while (currentWeave.getNextSpawn() != nullptr && timer >= currentWeave.getNextSpawn()->spawnDelay) {
-        currentWeave.spawnNext();
+    while (currentWave.getNextSpawn() != nullptr && timer >= currentWave.getNextSpawn()->spawnDelay) {
+        currentWave.spawnNext();
         enemiesAlive++;
     }
-    if (currentWeave.getNextSpawn() != nullptr)
-        return; //Weave can't end until everyone has spawned
+    if (currentWave.getNextSpawn() != nullptr)
+        return; //Wave can't end until everyone has spawned
 
-    bool isLastWeave = currentWeaveIndex + 1 == weaves.size();
-    if (isLastWeave && enemiesAlive == 0) {
+    bool isLastWave = currentWaveIndex + 1 == waves.size();
+    if (isLastWave && enemiesAlive == 0) {
         changeStatus(FINISHED);
-    } else if (!isLastWeave && enemiesAlive <= currentWeave.minEnemiesAliveForNext) {
-        currentWeaveIndex++;
-        changeStatus(WEAVE_DELAY);
+    } else if (!isLastWave && enemiesAlive <= currentWave.minEnemiesAliveForNext) {
+        currentWaveIndex++;
+        changeStatus(WAVE_DELAY);
     }
 }
 
@@ -50,5 +50,5 @@ void Room::onEnemyDied() {
 }
 
 bool Room::isLocked() const {
-    return status == WEAVE_DELAY || status == WEAVE_IN_PROGRESS;
+    return status == WAVE_DELAY || status == WAVE_IN_PROGRESS;
 }

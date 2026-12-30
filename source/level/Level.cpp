@@ -31,8 +31,8 @@ Level::~Level() {
 
     //TODO maybe delete all except player?
     for (const Room& room : rooms)
-        for (const Weave& weave : room.weaves)
-            for (const Spawn& spawn : weave.spawns)
+        for (const Wave& wave : room.waves)
+            for (const EntitySpawn& spawn : wave.spawns)
                 Global::entityManger->scheduleDeSpawn(spawn.entity, 0.0f);
     currentRoomIndex = 0;
     rooms.clear();

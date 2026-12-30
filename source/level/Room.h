@@ -7,10 +7,10 @@
 
 #include <vector>
 #include <glm/vec2.hpp>
-#include "Weave.h"
+#include "Wave.h"
 
 enum RoomStatus {
-    WAITING, WEAVE_DELAY, WEAVE_IN_PROGRESS, FINISHED
+    WAITING, WAVE_DELAY, WAVE_IN_PROGRESS, FINISHED
 };
 
 class Room {
@@ -21,10 +21,10 @@ public:
     [[nodiscard]] bool isLocked() const;
 
     glm::vec2 cameraBoundaries = {0,0}; //TODO
-    std::vector<Weave> weaves;
+    std::vector<Wave> waves;
 
 private:
-    unsigned int currentWeaveIndex = 0;
+    unsigned int currentWaveIndex = 0;
     int enemiesAlive = 0;
     float timer = 0.0f;
     RoomStatus status = WAITING;
