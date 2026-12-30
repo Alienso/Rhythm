@@ -15,7 +15,8 @@
 static constexpr float pixelsPerTile = 32.0f; //Sprites are drawn at the same pixel density as tiles
 
 LevelData LevelLoader::load(const std::string& basePath) {
-    nlohmann::json level = readJson(basePath + "level.json");
+    const std::string levelPath = basePath + "level.json";
+    nlohmann::json level = readJson(levelPath);
     LevelData levelData;
 
     if (level.contains("backgroundParallax"))
@@ -24,6 +25,8 @@ LevelData LevelLoader::load(const std::string& basePath) {
         levelData.backgroundSprites = loadSprites(basePath + level.at("backgroundSprites").get<std::string>());
 
     loadGeometry(basePath + level.at("geometry").get<std::string>(), levelData);
+    if (level.contains("bounds"))
+        levelData.bounds = readBounds(level.at("bounds"), (int)levelData.tiles.size(), levelPath);
 
     if (level.contains("foregroundSprites"))
         levelData.foregroundSprites = loadSprites(basePath + level.at("foregroundSprites").get<std::string>());
@@ -133,7 +136,8 @@ void LevelLoader::loadGeometry(const std::string& path, LevelData& levelData) {
     }
 }
 
-//Bounds are written in tiles, the same way as in the geometry file: row 0 is at the top, and the last column and row are included
+//Bounds are written in tiles, the same way as in the geometry file: row 0 is at the top, and the last column and row are included.
+//They can also be outside the geometry, e.g. left = -3
 AxisAlignedBB LevelLoader::readBounds(const nlohmann::json& json, int rowCount, const std::string& path) {
     int left = json.at("left").get<int>();
     int right = json.at("right").get<int>();

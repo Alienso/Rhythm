@@ -21,7 +21,7 @@ public:
 private:
     glm::vec2 viewOffset = {0,0};
 
-    static glm::vec2 limitToRoom(glm::vec2 target);
+    static glm::vec2 limitToBounds(glm::vec2 target);
 };
 
 

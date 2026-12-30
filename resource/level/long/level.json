@@ -1,6 +1,12 @@
 {
   "backgroundParallax": "background_parallax.json",
   "geometry": "level.geo",
+  "bounds": {
+    "left": -3,
+    "right": 2002,
+    "top": -3,
+    "bottom": 22
+  },
   "rooms": [
     "rooms/1.json"
   ]

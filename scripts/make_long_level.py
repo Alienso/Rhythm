@@ -98,7 +98,9 @@ if __name__ == "__main__":
     with open(os.path.join(out, "level.geo"), "w", newline="\n") as f:
         f.write("\n".join("".join("%s;" % (t or "") for t in row) for row in grid))
     with open(os.path.join(out, "level.json"), "w", newline="\n") as f:
-        json.dump({"backgroundParallax": "background_parallax.json", "geometry": "level.geo", "rooms": ["rooms/1.json"]}, f, indent=2)
+        json.dump({"backgroundParallax": "background_parallax.json", "geometry": "level.geo",
+                   "bounds": {"left": -3, "right": cols + 2, "top": -3, "bottom": ROWS + 2},  # a bit larger than the grid
+                   "rooms": ["rooms/1.json"]}, f, indent=2)
     layers = [(102, .1), (103, .3), (104, .5), (105, .6), (106, .6), (107, 1.0)]  # ids from initTextures in Reference.cpp
     with open(os.path.join(out, "background_parallax.json"), "w", newline="\n") as f:
         json.dump([{"texture": i, "speed": s} for i, s in layers], f, indent=2)

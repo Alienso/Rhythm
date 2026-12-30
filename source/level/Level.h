@@ -27,6 +27,8 @@ public:
     Room& getCurrentRoom();
     static void increaseScore(unsigned int amount, float scoreMultiplier);
 
+    std::optional<AxisAlignedBB> bounds; //Limits the camera everywhere outside the current room
+
     static inline int score = 0;
 
 private:

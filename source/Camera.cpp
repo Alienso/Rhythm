@@ -26,7 +26,7 @@ void Camera::onUpdate(float deltaTime) {
 
     //Camera wants to keep the player at the edge of the dead zone. Inside of it, target is the current position
     glm::vec2 target = playerPos - glm::clamp(playerPos - viewOffset, -Configuration::cameraDeadZone, Configuration::cameraDeadZone);
-    target = limitToRoom(target);
+    target = limitToBounds(target);
 
     //Covers the same part of the remaining distance in the same time, regardless of the frame rate
     viewOffset.x += (target.x - viewOffset.x) * (1.0f - std::exp(-Configuration::cameraFollowSpeed.x * deltaTime));
@@ -37,25 +37,33 @@ void Camera::onUpdate(float deltaTime) {
 }
 
 void Camera::snapToPlayer() {
-    viewOffset = limitToRoom(Global::player->pos());
+    viewOffset = limitToBounds(Global::player->pos());
 }
 
 static float limitAxis(float target, float min, float max, float halfView) {
     float lowest = min + halfView;
     float highest = max - halfView;
     if (lowest >= highest)
-        return (min + max) / 2.0f; //Room is not larger than the screen, so it's centered
+        return (min + max) / 2.0f; //Area is not larger than the screen, so it's centered
     return std::clamp(target, lowest, highest);
 }
 
-glm::vec2 Camera::limitToRoom(glm::vec2 target) {
-    const auto& bounds = Global::currentLevel->getCurrentRoom().bounds;
+glm::vec2 Camera::limitToBounds(glm::vec2 target) {
+    const Room& room = Global::currentLevel->getCurrentRoom();
+    const auto& levelBounds = Global::currentLevel->bounds;
     const glm::vec2& playerPos = Global::player->pos();
 
-    //Outside the room, for example in a hallway, camera is not limited
-    if (!bounds || playerPos.x < bounds->minX || playerPos.x > bounds->maxX || playerPos.y < bounds->minY || playerPos.y > bounds->maxY)
-        return target;
+    //Room limits the camera only during the fight, and only horizontally
+    bool isLockedInRoom = room.isLocked() && room.bounds &&
+                          playerPos.x >= room.bounds->minX && playerPos.x <= room.bounds->maxX &&
+                          playerPos.y >= room.bounds->minY && playerPos.y <= room.bounds->maxY;
 
-    //Screen is always 2 units tall
-    return { limitAxis(target.x, bounds->minX, bounds->maxX, Configuration::aspectRatio), limitAxis(target.y, bounds->minY, bounds->maxY, 1.0f) };
+    if (isLockedInRoom)
+        target.x = limitAxis(target.x, room.bounds->minX, room.bounds->maxX, Configuration::aspectRatio);
+    else if (levelBounds)
+        target.x = limitAxis(target.x, levelBounds->minX, levelBounds->maxX, Configuration::aspectRatio);
+
+    if (levelBounds)
+        target.y = limitAxis(target.y, levelBounds->minY, levelBounds->maxY, 1.0f); //Screen is always 2 units tall
+    return target;
 }

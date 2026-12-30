@@ -9,6 +9,7 @@
 #include "Room.h"
 
 #include <nlohmann/json_fwd.hpp>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,8 @@ struct LevelSprite {
 };
 
 struct LevelData {
+    std::optional<AxisAlignedBB> bounds; //In world units
+
     ParallaxData backgroundParallax;
     std::vector<LevelSprite> backgroundSprites;
     std::vector<std::vector<TileInstance>> tiles; //Used for collisions. First row is at the top, all rows have the same length

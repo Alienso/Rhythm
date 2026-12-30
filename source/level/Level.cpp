@@ -12,6 +12,7 @@ Level::Level(const char* basePath) : Level(LevelLoader::load(basePath)) {
 }
 
 Level::Level(LevelData levelData) :
+    bounds(levelData.bounds),
     backgroundParallax(levelData.backgroundParallax.textures, levelData.backgroundParallax.speedModifiers),
     foregroundParallax(levelData.foregroundParallax.textures, levelData.foregroundParallax.speedModifiers),
     rooms(std::move(levelData.rooms)) {
