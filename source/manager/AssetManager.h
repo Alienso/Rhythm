@@ -21,7 +21,7 @@ public:
 
     [[nodiscard]] T* getAsset(unsigned int id){
         if (assetsMap.find(id) == assetsMap.end()) {
-            std::cout << "Asset " << id << "not loaded in memory!\n";
+            std::cout << "Asset " << id << " not loaded in memory!\n";
             exit(1);
         }
         return assetsMap[id];
@@ -30,6 +30,10 @@ public:
     template<typename... Args>
     [[maybe_unused]] T* createAsset(Args&&... args){
         T* asset = new T(args...);
+        if (assetsMap.find(asset->ID) != assetsMap.end()) {
+            std::cerr << "Duplicate assetID: " << asset->ID << '\n';
+            exit(1);
+        }
         assetsMap[asset->ID] = asset;
         return asset;
     }

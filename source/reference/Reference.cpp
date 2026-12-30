@@ -9,28 +9,34 @@
 #include "glad/glad.h"
 
 static void initTextures(AssetManager<Texture>& textureManager) {
-    Textures::BLANK = textureManager.createAsset("resource/texture/blank.png", GL_RGBA);
-    Textures::BACKGROUND = textureManager.createAsset("resource/texture/background/SpaceBackgroundHD.png", GL_RGBA);
+    Textures::BLANK = textureManager.createAsset(100, "resource/texture/blank.png", GL_RGBA);
+    Textures::BACKGROUND = textureManager.createAsset(101, "resource/texture/background/SpaceBackgroundHD.png", GL_RGBA);
+    Textures::PARALLAX_SKY = textureManager.createAsset(102, "resource/texture/background/ParallaxMountain/sky.png", GL_RGBA);
+    Textures::PARALLAX_FAR_CLOUDS = textureManager.createAsset(103, "resource/texture/background/ParallaxMountain/far-clouds.png", GL_RGBA);
+    Textures::PARALLAX_NEAR_CLOUDS = textureManager.createAsset(104, "resource/texture/background/ParallaxMountain/near-clouds.png", GL_RGBA);
+    Textures::PARALLAX_FAR_MOUNTAINS = textureManager.createAsset(105, "resource/texture/background/ParallaxMountain/far-mountains.png", GL_RGBA);
+    Textures::PARALLAX_MOUNTAINS = textureManager.createAsset(106, "resource/texture/background/ParallaxMountain/mountains.png", GL_RGBA);
+    Textures::PARALLAX_TREES = textureManager.createAsset(107, "resource/texture/background/ParallaxMountain/trees.png", GL_RGBA);
 
-    Textures::PLAYER = textureManager.createAsset("resource/texture/character/Penitent/Penitent_layered.png", GL_RGBA);
-    Textures::NIGHTMARE = textureManager.createAsset("resource/texture/entity/Nightmare.png", GL_RGBA);
+    Textures::PLAYER = textureManager.createAsset(302, "resource/texture/character/Penitent/Penitent_layered.png", GL_RGBA);
+    Textures::NIGHTMARE = textureManager.createAsset(303, "resource/texture/entity/Nightmare.png", GL_RGBA);
 
-    Textures::CURSOR = textureManager.createAsset("resource/texture/ui/cursor_white.png", GL_RGBA);
-    Textures::MULTIPLIER_FRAME = textureManager.createAsset( "resource/texture/ui/multiplier_frame.png", GL_RGBA);
-    Textures::COLLISION_BOX = textureManager.createAsset("resource/texture/ui/collision_box.png", GL_RGBA);
+    Textures::CURSOR = textureManager.createAsset(504, "resource/texture/ui/cursor_white.png", GL_RGBA);
+    Textures::MULTIPLIER_FRAME = textureManager.createAsset(505, "resource/texture/ui/multiplier_frame.png", GL_RGBA);
+    Textures::COLLISION_BOX = textureManager.createAsset(506, "resource/texture/ui/collision_box.png", GL_RGBA);
 
-    Textures::PISTOL = textureManager.createAsset("resource/texture/weapon/held/revolver.png", GL_RGBA);
-    Textures::SHOTGUN = textureManager.createAsset("resource/texture/weapon/held/shotgun.png", GL_RGBA);
-    Textures::CLEAVER = textureManager.createAsset("resource/texture/weapon/held/soul_cleaver.png", GL_RGBA);
+    Textures::PISTOL = textureManager.createAsset(607, "resource/texture/weapon/held/revolver.png", GL_RGBA);
+    Textures::SHOTGUN = textureManager.createAsset(608, "resource/texture/weapon/held/shotgun.png", GL_RGBA);
+    Textures::CLEAVER = textureManager.createAsset(609, "resource/texture/weapon/held/soul_cleaver.png", GL_RGBA);
 
-    Textures::MIST = textureManager.createAsset("resource/texture/particle/mist64.png", GL_RGBA);
-    Textures::PARTICLE_TRACER = textureManager.createAsset("resource/texture/particle/tracer_ember.png", GL_RGBA);
-    Textures::PARTICLE_MUZZLE_FLASH = textureManager.createAsset("resource/texture/particle/muzzle_flash.png", GL_RGBA);
-    Textures::PARTICLE_IMPACT = textureManager.createAsset("resource/texture/particle/impact_spark.png", GL_RGBA);
-    Textures::FLAME_CIRCLE = textureManager.createAsset("resource/texture/particle/flame_circle.png", GL_RGBA);
+    Textures::MIST = textureManager.createAsset(710, "resource/texture/particle/mist64.png", GL_RGBA);
+    Textures::PARTICLE_TRACER = textureManager.createAsset(711, "resource/texture/particle/tracer_ember.png", GL_RGBA);
+    Textures::PARTICLE_MUZZLE_FLASH = textureManager.createAsset(712, "resource/texture/particle/muzzle_flash.png", GL_RGBA);
+    Textures::PARTICLE_IMPACT = textureManager.createAsset(713, "resource/texture/particle/impact_spark.png", GL_RGBA);
+    Textures::FLAME_CIRCLE = textureManager.createAsset(714, "resource/texture/particle/flame_circle.png", GL_RGBA);
 
-    Textures::BRICK_TILE = textureManager.createAsset("resource/texture/tile/stone_brick.png", GL_RGBA);
-    Textures::METAL_SLAB_TILE = textureManager.createAsset("resource/texture/tile/metal_slab.png", GL_RGBA);
+    Textures::BRICK_TILE = textureManager.createAsset(915, "resource/texture/tile/stone_brick.png", GL_RGBA);
+    Textures::METAL_SLAB_TILE = textureManager.createAsset(916, "resource/texture/tile/metal_slab.png", GL_RGBA);
 }
 
 static void initShaders(AssetManager<Shader>& shaderManager) {

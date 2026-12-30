@@ -19,6 +19,12 @@ class Textures{
 public:
     static inline Texture* BLANK;
     static inline Texture* BACKGROUND;
+    static inline Texture* PARALLAX_SKY;
+    static inline Texture* PARALLAX_FAR_CLOUDS;
+    static inline Texture* PARALLAX_NEAR_CLOUDS;
+    static inline Texture* PARALLAX_FAR_MOUNTAINS;
+    static inline Texture* PARALLAX_MOUNTAINS;
+    static inline Texture* PARALLAX_TREES;
     static inline Texture* PLAYER;
     static inline Texture* CURSOR;
     static inline Texture* PISTOL;

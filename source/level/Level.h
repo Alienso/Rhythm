@@ -28,12 +28,12 @@ public:
     float tileScale = 1.0;
     ParallaxTexture background {
         {
-            "resource/texture/background/ParallaxMountain/sky.png",
-            "resource/texture/background/ParallaxMountain/far-clouds.png",
-            "resource/texture/background/ParallaxMountain/near-clouds.png",
-            "resource/texture/background/ParallaxMountain/far-mountains.png",
-            "resource/texture/background/ParallaxMountain/mountains.png",
-            "resource/texture/background/ParallaxMountain/trees.png"
+            Textures::PARALLAX_SKY,
+            Textures::PARALLAX_FAR_CLOUDS,
+            Textures::PARALLAX_NEAR_CLOUDS,
+            Textures::PARALLAX_FAR_MOUNTAINS,
+            Textures::PARALLAX_MOUNTAINS,
+            Textures::PARALLAX_TREES
         },
         {
             0.1f, 0.3f, 0.5f, 0.6f, 0.6f, 1.0f

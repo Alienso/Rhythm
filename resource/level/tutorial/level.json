@@ -1,5 +1,10 @@
 {
+  "backgroundParallax": "background_parallax.json",
+  "backgroundSprites": "background_sprites.json",
   "geometry": "level.geo",
+  "foregroundSprites": "foreground_sprites.json",
+  "foregroundParallax": "foreground_parallax.json",
+  "entities": "entities.json",
   "rooms": [
     "rooms/1.json"
   ]
