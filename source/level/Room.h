@@ -7,6 +7,7 @@
 
 #include <optional>
 #include <vector>
+#include "TriggerAction.h"
 #include "Wave.h"
 #include "physics/AxisAlignedBB.h"
 
@@ -14,14 +15,22 @@ enum RoomStatus {
     WAITING, WAVE_DELAY, WAVE_IN_PROGRESS, FINISHED
 };
 
+struct Trigger {
+    AxisAlignedBB bounds; //In world units
+    std::vector<TriggerAction> actions;
+    bool isUsed = false;
+};
+
 class Room {
 public:
     void onUpdate(float deltaTime);
+    bool checkTriggers(AxisAlignedBB& playerBB);
     void start();
     void onEnemyDied();
     [[nodiscard]] bool isLocked() const;
 
     std::optional<AxisAlignedBB> bounds; //In world units. Rooms without it don't limit the camera
+    std::vector<Trigger> triggers;
     std::vector<Wave> waves;
 
 private:

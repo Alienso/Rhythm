@@ -10,6 +10,19 @@ void Room::start() {
         changeStatus(waves.empty() ? FINISHED : WAVE_DELAY);
 }
 
+bool Room::checkTriggers(AxisAlignedBB& playerBB) {
+    bool isActivated = false;
+    for (Trigger& trigger : triggers) {
+        if (trigger.isUsed || !trigger.bounds.intersects(playerBB))
+            continue;
+        trigger.isUsed = true;
+        isActivated = true;
+        for (const TriggerAction& action : trigger.actions)
+            action(*this);
+    }
+    return isActivated;
+}
+
 void Room::changeStatus(RoomStatus newStatus) {
     status = newStatus;
     timer = 0.0f;

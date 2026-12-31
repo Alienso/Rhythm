@@ -1,6 +1,13 @@
 {
     "bounds": { "left": 0, "right": 46, "bottom": 0, "top": 19 },
-    "triggers": [],
+    "triggers": [
+        {
+            "bounds": { "left": 0, "right": 46, "bottom": 0, "top": 19 },
+            "actions": [
+                { "type": "startRoom" }
+            ]
+        }
+    ],
     "waves": [
         {
             "spawnDelay": 2.0,

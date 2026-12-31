@@ -5,7 +5,14 @@
         "bottom": 0,
         "top": 19
     },
-    "triggers": [],
+    "triggers": [
+        {
+            "bounds": { "left": 12, "right": 14, "bottom": 0, "top": 18 },
+            "actions": [
+                { "type": "startRoom" }
+            ]
+        }
+    ],
     "waves": [
         {
             "spawnDelay": 2.0,

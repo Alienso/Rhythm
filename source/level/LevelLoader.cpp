@@ -165,9 +165,13 @@ Room LevelLoader::loadRoom(const std::string& path) {
     if (roomJson.contains("bounds"))
         room.bounds = readBounds(roomJson["bounds"], path);
 
-    //TODO triggers
-    if (roomJson.contains("triggers") && !roomJson["triggers"].empty())
-        std::cerr << path << ": triggers are not supported yet, skipping them\n";
+    for (const auto& triggerJson : roomJson.value("triggers", nlohmann::json::array())) {
+        Trigger trigger;
+        trigger.bounds = readBounds(triggerJson.at("bounds"), path);
+        for (const auto& actionJson : triggerJson.at("actions"))
+            trigger.actions.push_back(TriggerActions::create(actionJson));
+        room.triggers.push_back(trigger);
+    }
 
     for (const auto& waveJson : roomJson.value("waves", nlohmann::json::array())) {
         float spawnDelay = waveJson.at("spawnDelay").get<float>();

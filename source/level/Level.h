@@ -46,6 +46,7 @@ private:
     [[nodiscard]] glm::vec2 getParallaxOffset() const;
 
     static void createSprites(const std::vector<LevelSprite>& sprites, std::vector<SpriteInstanced>& result);
+    void checkTriggers();
     void createTileSprites(std::vector<TilePositions>& tilePositions);
 
 };

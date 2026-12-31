@@ -86,8 +86,8 @@ add_executable(Rhythm main.cpp
         source/level/LevelLoader.cpp source/level/LevelLoader.h
         source/gameplay/RhythmMultiplier.cpp source/gameplay/RhythmMultiplier.h
         source/manager/BeatManager.cpp source/manager/BeatManager.h
-        source/manager/EntityRegistry.cpp
-        source/manager/EntityRegistry.h
+        source/manager/EntityRegistry.cpp source/manager/EntityRegistry.h
+        source/level/TriggerAction.cpp source/level/TriggerAction.h
 )
 
 if (WIN32)

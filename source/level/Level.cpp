@@ -25,9 +25,6 @@ Level::Level(LevelData levelData) :
 
     if (levelData.playerStart)
         Global::player->moveTo(levelData.playerStart->x, levelData.playerStart->y);
-
-    if (!rooms.empty())
-        rooms[0].start(); //TODO should be started by an event box
 }
 
 Level::~Level() {
@@ -86,11 +83,18 @@ glm::vec2 Level::getParallaxOffset() const {
 }
 
 void Level::onUpdate(float deltaTime) {
-    if (false){ //TODO
-        this->currentRoomIndex++;
-    }
+    checkTriggers();
     Room& currentRoom = getCurrentRoom();
     currentRoom.onUpdate(deltaTime);
+}
+
+void Level::checkTriggers() {
+    for (size_t i = 0; i < rooms.size(); i++) {
+        if (getCurrentRoom().isLocked() && i != currentRoomIndex)
+            continue;
+        if (rooms[i].checkTriggers(Global::player->collisionBB))
+            currentRoomIndex = i;
+    }
 }
 
 void Level::increaseScore(unsigned int amount, float scoreMultiplier) {
