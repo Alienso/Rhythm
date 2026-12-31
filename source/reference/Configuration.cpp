@@ -9,7 +9,8 @@ int Configuration:: windowHeight = 900;
 float Configuration::aspectRatio = (float)Configuration::windowWidth / (float)Configuration::windowHeight;*/
 
 //Mouse
-float Configuration::mouseSensitivity = 1.0f;
+float Configuration::mouseSensitivityX = 1.0f;
+float Configuration::mouseSensitivityY = 1.0f;
 
 //Keyboard
 float Configuration::jumpStrength = 3.5f;
@@ -26,7 +27,7 @@ float Configuration::masterVolume = 1.0f;
 //Gameplay
 float Configuration::comboDecayDelay = 2.0f;
 unsigned int Configuration::comboDecayAmount = 10;
-float Configuration::allowedBeatOffsetPerfect = 0.01f;
+float Configuration::allowedBeatOffsetPerfect = 0.02f;
 float Configuration::allowedBeatOffsetGood = 0.1f;
 
 //Camera

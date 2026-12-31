@@ -61,6 +61,7 @@ private:
     float dashTime = 0.0f;
     float dashCooldown = 0.0f;
     float airTime = 0.0f;
+    bool jumpReleased = true;
     bool airDashUsed = false;
     float nextAfterImage = 0.0f;
     std::vector<AfterImage> afterImages;

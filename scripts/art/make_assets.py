@@ -1197,7 +1197,39 @@ def embers(out):
     save(im, out, "background/ParallaxInferno/5_embers.png")
 
 
-GROUPS = dict(hero=hero, layered=layered, cinder=cinder, husk=husk, weapons=weapons, fx=fx, props=props, tiles=tiles, ui=ui, sky=sky, far=far, mid=mid, near=near, embers=embers)
+def crosshair(out):
+    """Aim cursor. A ring closes in on its own ring and matches it on the beat."""
+    bone, dim, gold, red = (ramp(c)[0] for c in ("e8dcc0", "8d7f6b", "ffc445", "ff4636"))
+
+    def ring(im, r, width, c, gaps=False):
+        m = im.w // 2
+        for y in range(-m, m + 1):
+            for x in range(-m, m + 1):
+                if r - 0.5 <= math.hypot(x, y) < r + width - 0.5 and not (gaps and min(abs(x), abs(y)) < 3):
+                    im.set(m + x, m + y, c)
+
+    row = []
+    for c, width in ((dim, 1), (gold, 2), (red, 2)):  # columns: normal / glow after a good shot / after a perfect one
+        im = Img(25, 25)
+        ring(im, 8, width, c, gaps=width == 1)
+        for k in (-1, 0, 1):
+            im.set(12 + k, 12, (255, 255, 255))
+            im.set(12, 12 + k, (255, 255, 255))
+        row.append(im.outline())
+    save(sheet([row], 25, 25), out, "ui/crosshair_beat.png")
+
+    rows = []  # rows: beat / reload / mark left by a press, columns: radius from 1 to 24
+    for c, width in ((bone, 1), (gold, 2), (gold, 1)):
+        row = []
+        for r in range(1, 25):
+            im = Img(55, 55)
+            ring(im, r, width, c)
+            row.append(im if len(rows) == 2 else im.outline())
+        rows.append(row)
+    save(sheet(rows, 55, 55), out, "ui/beat_ring.png")
+
+
+GROUPS = dict(hero=hero, layered=layered, cinder=cinder, husk=husk, weapons=weapons, fx=fx, props=props, tiles=tiles, ui=ui, crosshair=crosshair, sky=sky, far=far, mid=mid, near=near, embers=embers)
 
 if __name__ == "__main__":
     args = sys.argv[1:]

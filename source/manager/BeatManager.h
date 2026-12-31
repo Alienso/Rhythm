@@ -27,7 +27,7 @@ public:
 class BeatManager {
 public:
     static void buildBeatFrames(SoundInstance* soundInstance);
-    static void onUpdate();
+    static void onUpdate(float deltaTime);
     static BeatTimeFrame& getCurrentFrame();
     static float getCurrentOffset();
     static float getCurrentBeat(); //Position in the song measured in beats. Whole numbers are exactly on the beat
@@ -39,6 +39,7 @@ private:
 
     static inline SoundInstance* soundInstance = nullptr;
     static inline int currentFrameIndex = 0;
+    static inline float songTime = 0.0f; //In seconds
     static inline std::vector<BeatTimeFrame> beatFrames = {};
 
 };

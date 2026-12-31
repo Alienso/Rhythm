@@ -33,6 +33,7 @@ public:
     static inline Texture* INFERNO_HAZE;
     static inline Texture* PLAYER;
     static inline Texture* CURSOR;
+    static inline Texture* BEAT_RING;
     static inline Texture* PISTOL;
     static inline Texture* SHOTGUN;
     static inline Texture* CLEAVER;

@@ -8,50 +8,34 @@
 #include "Rhythm.h"
 #include "manager/BeatManager.h"
 
+#include <algorithm>
 #include <GLFW/glfw3.h>
 
+static constexpr float distancePerMouseStep = 1.0f / 900.0f;
+
+InputHandler::InputHandler(Rhythm* app) : app(app) {
+    glfwGetCursorPos(app->window, &previousMousePos.x, &previousMousePos.y);
+}
+
 void InputHandler::processMouseInput() {
+
+    glm::dvec2 mousePos;
+    glfwGetCursorPos(app->window, &mousePos.x, &mousePos.y);
+    glm::vec2 movement = mousePos - previousMousePos;
+    previousMousePos = mousePos;
 
     if (glfwGetInputMode(app->window, GLFW_CURSOR) == GLFW_CURSOR_NORMAL) {
         return;
     }
 
-    double xposIn, yposIn;
-    glfwGetCursorPos(app->window, &xposIn, &yposIn);
+    Crosshair& crosshair = app->uiRenderer->getCrosshair();
+    glm::vec2 pos = crosshair.getPos();
+    pos.x += movement.x * Configuration::mouseSensitivityX * distancePerMouseStep;
+    pos.y -= movement.y * Configuration::mouseSensitivityY * distancePerMouseStep;
 
-    int xpos = (int)xposIn;
-    int ypos = (int)yposIn;
-
-    if (xpos > Configuration::windowWidth) {
-        xpos = Configuration::windowWidth;
-        glfwSetCursorPos(app->window, xpos, ypos);
-    }
-    else if (xpos < -Configuration::windowWidth) {
-        xpos = -Configuration::windowWidth;
-        glfwSetCursorPos(app->window, xpos, ypos);
-    }
-    if (ypos > Configuration::windowHeight) {
-        ypos = Configuration::windowHeight;
-        glfwSetCursorPos(app->window, xpos, ypos);
-    }
-    else if (ypos < -Configuration::windowHeight) {
-        ypos = -Configuration::windowHeight;
-        glfwSetCursorPos(app->window, xpos, ypos);
-    }
-
-    float xoffset = (float)xpos - previousCursorPos.x;
-    float yoffset = (float)ypos - previousCursorPos.y;
-    previousCursorPos.x = app->uiRenderer->getCursor().translate.x;
-    previousCursorPos.y = app->uiRenderer->getCursor().translate.y;
-
-    xoffset *= Configuration::mouseSensitivity * Configuration::aspectRatio;
-    yoffset *= Configuration::mouseSensitivity * Configuration::aspectRatio;
-
-    glm::vec2 newPos = { (previousCursorPos.x + xoffset) / (float)Configuration::windowWidth,
-                         (previousCursorPos.y - yoffset) / (float)Configuration::windowHeight };
-
-    app->uiRenderer->getCursor().translate = newPos;
-
+    pos.x = std::clamp(pos.x, -Configuration::aspectRatio, Configuration::aspectRatio);
+    pos.y = std::clamp(pos.y, -1.0f, 1.0f);
+    crosshair.setPos(pos);
 }
 
 void InputHandler::processMouseClickInput() {

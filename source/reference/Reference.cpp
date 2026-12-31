@@ -27,7 +27,8 @@ static void initTextures(AssetManager<Texture>& textureManager) {
     Textures::PLAYER = textureManager.createAsset(302, "resource/texture/character/Penitent/Penitent_layered.png", GL_RGBA);
     Textures::NIGHTMARE = textureManager.createAsset(303, "resource/texture/entity/Nightmare.png", GL_RGBA);
 
-    Textures::CURSOR = textureManager.createAsset(504, "resource/texture/ui/cursor_white.png", GL_RGBA);
+    Textures::CURSOR = textureManager.createAsset(504, "resource/texture/ui/crosshair_beat.png", GL_RGBA);
+    Textures::BEAT_RING = textureManager.createAsset(507, "resource/texture/ui/beat_ring.png", GL_RGBA);
     Textures::MULTIPLIER_FRAME = textureManager.createAsset(505, "resource/texture/ui/multiplier_frame.png", GL_RGBA);
     Textures::COLLISION_BOX = textureManager.createAsset(506, "resource/texture/ui/collision_box.png", GL_RGBA);
 

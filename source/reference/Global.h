@@ -13,13 +13,14 @@
 #include "manager/EntityManager.h"
 #include "Camera.h"
 #include "level/Level.h"
+#include "render/ui/Crosshair.h"
 
 class Global{
 public:
     static void init(){}
 
     static inline Player* player = nullptr;
-    static inline Sprite* cursor = nullptr;
+    static inline Crosshair* crosshair = nullptr;
     static inline Camera* camera = nullptr;
     static inline Level* currentLevel = nullptr;
 

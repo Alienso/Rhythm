@@ -13,15 +13,14 @@ class Rhythm;
 
 class InputHandler {
 public:
-    explicit InputHandler(Rhythm* app) : app(app){}
+    explicit InputHandler(Rhythm* app);
     void processMouseInput();
     void processMouseClickInput();
     void processKeyboardInput(double deltaTime);
 
-    glm::vec2 previousCursorPos = {0,0}; //Temp move to private
-
 private:
     Rhythm* app;
+    glm::dvec2 previousMousePos = {0, 0};
 
 };
 

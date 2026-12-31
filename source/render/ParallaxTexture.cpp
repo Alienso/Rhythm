@@ -23,11 +23,11 @@ ParallaxTexture::ParallaxTexture(const std::vector<Texture*>& textures, const st
                 // positions // texture Coords
                 -1.0f,  1.0f, 0.0f, 1.0f,
                 -1.0f, -1.0f, 0.0f, 0.0f,
-                1.0f,  1.0f, 1.0f / aspectRatio * Configuration::aspectRatio, 1.0f,
+                1.0f,  1.0f, 1.0f, 1.0f,
 
-                1.0f,  1.0f, 1.0f / aspectRatio * Configuration::aspectRatio, 1.0f,
+                1.0f,  1.0f, 1.0f, 1.0f,
                 -1.0f, -1.0f, 0.0f, 0.0f,
-                1.0f, -1.0f, 1.0f / aspectRatio * Configuration::aspectRatio, 0.0f,
+                1.0f, -1.0f, 1.0f, 0.0f,
         };
 
         this->aspectRatios.push_back(aspectRatio);
@@ -49,6 +49,7 @@ void ParallaxTexture::onRender(glm::vec2 cameraOffset) const {
 
         shader->setInt("texture1", 0);
         glm::vec2 textureSize = {2.0f * aspectRatios[i], 2.0f};
+        shader->setVec2("visiblePart", {Configuration::aspectRatio / aspectRatios[i], 1.0f});
         shader->setVec2("offset", cameraOffset * speedModifiers[i] / textureSize);
 
         glDrawArrays(GL_TRIANGLES, 0, 6);

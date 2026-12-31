@@ -146,7 +146,7 @@ void Player::onRender() const {
 }
 
 float Player::getAimSide() const {
-    return Global::cursor->translate.x + Global::camera->getOffset().x < pos_.x ? -1.0f : 1.0f;
+    return Global::crosshair->getPos().x + Global::camera->getOffset().x < pos_.x ? -1.0f : 1.0f;
 }
 
 glm::vec2 Player::getShoulderPos() const {
@@ -168,13 +168,15 @@ void Player::setMoveInput(float direction) {
 }
 
 void Player::jump() {
-    if (!onGround || action != ACTION_NORMAL)
+    if (!onGround || !jumpReleased || action != ACTION_NORMAL)
         return;
+    jumpReleased = false;
     movementVec.y = Configuration::jumpStrength;
     onGround = false;
 }
 
 void Player::releaseJump() {
+    jumpReleased = true;
     if (movementVec.y > 0) //This does need to occur only once
         movementVec.y /= Configuration::jumpBounciness;
 }
@@ -182,6 +184,7 @@ void Player::releaseJump() {
 void Player::meleeAttack(BeatOffsetType* beatOffset) {
     if (action != ACTION_NORMAL)
         return;
+    Global::crosshair->showBeatFeedback(beatOffset);
     action = ACTION_MELEE;
     actionFacing = getAimSide();
     meleeWeapon->startSwing(beatOffset, actionFacing);
@@ -221,6 +224,7 @@ bool Player::canAttack() const {
 }
 
 void Player::attack(BeatOffsetType* beatOffset) {
+    Global::crosshair->showBeatFeedback(beatOffset);
     currentWeapon->onAttack(beatOffset);
 }
 

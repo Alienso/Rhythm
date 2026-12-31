@@ -8,6 +8,7 @@
 
 #include "render/sprite/Sprite.h"
 #include "reference/Reference.h"
+#include "ui/Crosshair.h"
 
 class UiRenderer {
 
@@ -15,12 +16,12 @@ public:
     UiRenderer();
     void onRender();
 
-    Sprite& getCursor();
+    Crosshair& getCrosshair();
 
     static bool showCollisionBoxes;
     static bool showTriggerBoxes;
 private:
-    Sprite cursor{Textures::CURSOR};
+    Crosshair crosshair;
     Sprite multiplierFrame{Textures::MULTIPLIER_FRAME};
     Sprite multiplierFlame{Textures::FLAME_CIRCLE, 12};
     Sprite collisionBox{Textures::COLLISION_BOX};

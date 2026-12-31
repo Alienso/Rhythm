@@ -13,8 +13,6 @@ bool UiRenderer::showCollisionBoxes = false;
 bool UiRenderer::showTriggerBoxes = false;
 
 UiRenderer::UiRenderer() {
-    cursor.scale = {0.025 * Configuration::cursorScale,0.025 * Configuration::cursorScale};
-
     multiplierFrame.translate = {0.0, 0.8};
     multiplierFrame.scale = {0.15,0.15};
 
@@ -28,22 +26,11 @@ void UiRenderer::onRender() {
     glm::vec2 cameraOffsetCopy = Global::camera->getOffset();
     Global::camera->setOffset(0, 0);
 
-    //draw Mouse
-    Shader *shader = Shaders::SPRITE_STATIC;
-    shader->use();
-
-    cursor.bind();
-    shader->setInt("texture1", 0);
-    shader->setVec2("translation", cursor.translate);
-    shader->setFloat("rotation", cursor.rotation);
-    shader->setVec2("scale", cursor.scale);
-    shader->setVec2("cameraOffset", {0, 0});
-    glDrawArrays(GL_TRIANGLES, 0, 6);
-
     //draw multiplier flame
     multiplierFlame.onRender();
 
     //draw multiplier frame
+    Shader *shader = Shaders::SPRITE_STATIC;
     shader->use();
     multiplierFrame.bind();
     shader->setInt("texture1", 0);
@@ -52,6 +39,8 @@ void UiRenderer::onRender() {
     shader->setVec2("scale", multiplierFrame.scale);
     shader->setVec2("cameraOffset", {0, 0});
     glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    crosshair.onRender();
 
     Global::camera->setOffset(cameraOffsetCopy.x, cameraOffsetCopy.y);
 
@@ -94,6 +83,6 @@ void UiRenderer::renderTriggerBoxes() {
     }
 }
 
-Sprite &UiRenderer::getCursor() {
-    return cursor;
+Crosshair &UiRenderer::getCrosshair() {
+    return crosshair;
 }

@@ -88,6 +88,7 @@ add_executable(Rhythm main.cpp
         source/manager/BeatManager.cpp source/manager/BeatManager.h
         source/manager/EntityRegistry.cpp source/manager/EntityRegistry.h
         source/level/TriggerAction.cpp source/level/TriggerAction.h
+        source/render/ui/Crosshair.cpp source/render/ui/Crosshair.h
 )
 
 if (WIN32)

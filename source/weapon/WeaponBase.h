@@ -33,14 +33,15 @@ public:
     [[nodiscard]] virtual Sound* getShootSound() const = 0;
     [[nodiscard]] bool canAttack() const;
     [[nodiscard]] bool isReloading() const;
+    [[nodiscard]] bool isPerfectReloadBeat(int beat) const;
     [[nodiscard]] unsigned int getAmmo() const;
     [[nodiscard]] unsigned int getMagazineSize() const;
 
 protected:
     WeaponBase(Texture* texture, unsigned int magazineSize);
 
-    float attackCD = 0.0;
-    float baseAttackCD = 0.2f;
+    float attackCD = 0.0; //In beats
+    int attackCDBeats = 1;
     float comboPointsIncrease = 20.0f;
     int damage = 1; //For each pellet
     float soundStrength = 0.2f;
@@ -65,6 +66,7 @@ private:
     bool reloadCuePlayed = false;
 
     void finishReload();
+    [[nodiscard]] static float getBeatsToShot(int beatCount);
 
     void shootPellet(float angle, std::vector<std::pair<class EntityLiving*, int>>& hits) const;
 };

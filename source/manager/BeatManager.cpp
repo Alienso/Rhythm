@@ -10,6 +10,7 @@
 void BeatManager::buildBeatFrames(SoundInstance *soundInstance_) {
     soundInstance = soundInstance_;
     currentFrameIndex = 0;
+    songTime = soundInstance_->getCurrentRuntime();
 
     long soundFramesPerSecond = soundInstance_->getSampleRate() * soundInstance_->getNumberOfChannels();
     int soundFramesPerBeat = soundFramesPerSecond * 60 / soundInstance_->getBpm();
@@ -31,10 +32,19 @@ void BeatManager::buildBeatFrames(SoundInstance *soundInstance_) {
     }
 }
 
-void BeatManager::onUpdate() {
-    float currentSecond = soundInstance->getOffset() / soundInstance->getNumberOfChannels() * 1.0f / soundInstance->getSampleRate();
+void BeatManager::onUpdate(float deltaTime) {
+    constexpr float maxDifference = 0.1f; //Larger ones are from seeking
+    constexpr float correctionSpeed = 1.0f;
 
-    if (currentSecond > beatFrames[currentFrameIndex].end) {
+    //Position of the sound moves in jumps, each time audio device asks for more data. Measure the time ourselves and only follow it slowly
+    songTime += deltaTime;
+    float difference = soundInstance->getCurrentRuntime() - songTime;
+    if (std::abs(difference) > maxDifference)
+        songTime += difference;
+    else
+        songTime += difference * (1.0f - std::exp(-correctionSpeed * deltaTime));
+
+    if (songTime > beatFrames[currentFrameIndex].end) {
         if ((size_t)currentFrameIndex < beatFrames.size() - 1){
             currentFrameIndex++;
         }
@@ -46,7 +56,7 @@ BeatTimeFrame &BeatManager::getCurrentFrame() {
 }
 
 float BeatManager::getCurrentOffset() {
-    return abs(getCurrentFrame().middle - soundInstance->getCurrentRuntime());
+    return std::abs(getCurrentFrame().middle - songTime);
 }
 
 float BeatManager::getSecondsPerBeat() {
@@ -58,7 +68,7 @@ float BeatManager::getSecondsPerBeat() {
 float BeatManager::getCurrentBeat() {
     if (beatFrames.empty())
         return 0.0f;
-    return (float)currentFrameIndex + (soundInstance->getCurrentRuntime() - getCurrentFrame().middle) / getSecondsPerBeat();
+    return (float)currentFrameIndex + (songTime - getCurrentFrame().middle) / getSecondsPerBeat();
 }
 
 float BeatManager::getTimeToBeat(int count) {

@@ -6,6 +6,7 @@
 #include "render/sprite/SpriteStates.h"
 #include "reference/Global.h"
 #include "level/Level.h"
+#include "manager/BeatManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -84,7 +85,7 @@ bool EntityLiving::damage(int amount, BeatOffsetType* beatOffset, bool ignoreInv
         return false;
 
     health -= amount * Global::player->getCurrentRhythmMultiplier()->damageMultiplier * beatOffset->damageMultiplier;
-    invincibilityTime = 0.5f;
+    invincibilityTime = 0.5f * BeatManager::getSecondsPerBeat();
     flashTime = 0.08f;
 
     if (health > 0) {

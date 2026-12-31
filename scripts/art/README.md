@@ -21,6 +21,8 @@ Rows are states and columns are frames, as `SpriteStateMachine(rows, columns)` e
 | `ui/multiplier_hex.png` | 64x64 | 5 x 4 | `{4, 4, 4, 4, 4}`, row = multiplier level |
 | `ui/digits.png` | 14x20 | 2 x 12 | glyphs `0123456789,x`, rows bone / ember |
 | `ui/judgement.png` | 96x16 | 3 x 1 | rows MISS / GOOD / PERFECT |
+| `ui/crosshair_beat.png` | 25x25 | 1 x 3 | normal / good shot / perfect shot |
+| `ui/beat_ring.png` | 55x55 | 3 x 24 | rows beat / reload / press mark, column = radius - 1 |
 | `ui/beat_chevron.png` | 16x32 | 2 x 1 | rows normal / on beat |
 | `particle/tracer_ember.png` | 48x68 | 1 x 5 | same layout as `gunshot2.png` |
 | `particle/muzzle_flash.png` | 48x48 | 1 x 5 | |

@@ -29,7 +29,7 @@ WeaponBase::~WeaponBase() {
 
 void WeaponBase::onUpdate(float deltaTime, const glm::vec2& shoulderPos) {
     shoulder = shoulderPos;
-    glm::vec2 aim = Global::cursor->translate + Global::camera->getOffset() - shoulder;
+    glm::vec2 aim = Global::crosshair->getPos() + Global::camera->getOffset() - shoulder;
     sprite.rotation = std::atan2(aim.y, aim.x);
     sprite.scale.y = aim.x < 0 ? -std::abs(sprite.scale.y) : std::abs(sprite.scale.y); //So the gun is not upside down when aiming left
 
@@ -37,7 +37,7 @@ void WeaponBase::onUpdate(float deltaTime, const glm::vec2& shoulderPos) {
     sprite.translate = shoulder - glm::vec2{std::cos(sprite.rotation), std::sin(sprite.rotation)} * currentRecoil;
 
     if (attackCD > 0) {
-        attackCD-=deltaTime;
+        attackCD-=deltaTime / BeatManager::getSecondsPerBeat();
     }
 
     //Count-in on the locked beat, so the player can hear when to press
@@ -55,7 +55,7 @@ void WeaponBase::onUpdate(float deltaTime, const glm::vec2& shoulderPos) {
 
 void WeaponBase::onAttack(BeatOffsetType* beatOffset) {
 
-    attackCD = baseAttackCD;
+    attackCD = getBeatsToShot(attackCDBeats);
     ammo--;
     currentRecoil = recoil;
     sprite.stateMachine.restart(WEAPON_FIRE);
@@ -137,6 +137,7 @@ void WeaponBase::onReloadPressed() {
         return;
     reloadAttemptUsed = true;
 
+    Global::crosshair->showReloadPress((int)perfectReloadBeat);
     if (BeatOffsetType::from(std::abs(offset)) != BeatOffsetType::MISS) {
         finishReload();
         sprite.stateMachine.setTimeLeft(perfectReloadAnimationTime); //Rest of the animation is only visual
@@ -146,9 +147,12 @@ void WeaponBase::onReloadPressed() {
 void WeaponBase::finishReload() {
     ammo = magazineSize;
     Global::soundEngine->play(Sounds::RELOAD_END, 0.35f);
-    //Next shot is on the following beat, counting the time before it that is still judged as on the beat
+    attackCD = getBeatsToShot(1);
+}
+
+float WeaponBase::getBeatsToShot(int beatCount) {
     float beat = BeatManager::getCurrentBeat();
-    attackCD = (std::round(beat) + 1.0f - beat) * BeatManager::getSecondsPerBeat() - Configuration::allowedBeatOffsetGood;
+    return std::round(beat) + (float)beatCount - beat - Configuration::allowedBeatOffsetGood / BeatManager::getSecondsPerBeat();
 }
 
 void WeaponBase::startReload() {
@@ -180,6 +184,10 @@ bool WeaponBase::canAttack() const {
 
 bool WeaponBase::isReloading() const {
     return sprite.stateMachine.getState() == WEAPON_RELOAD && ammo < magazineSize; //After a perfect reload only the animation is left
+}
+
+bool WeaponBase::isPerfectReloadBeat(int beat) const {
+    return isReloading() && !reloadAttemptUsed && beat == (int)perfectReloadBeat;
 }
 
 unsigned int WeaponBase::getAmmo() const {

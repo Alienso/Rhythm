@@ -16,7 +16,8 @@ public:
     static inline float aspectRatio = (float)windowWidth / (float)windowHeight;
 
     //Mouse
-    static float mouseSensitivity;
+    static float mouseSensitivityX;
+    static float mouseSensitivityY;
 
     //Keyboard
     static float jumpStrength;

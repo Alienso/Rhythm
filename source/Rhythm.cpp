@@ -34,9 +34,23 @@ void GLAPIENTRY glErrorCallback( GLenum source, GLenum type, GLuint id, GLenum s
     fprintf( stderr, "GL CALLBACK: %s type = 0x%x, severity = 0x%x, message = %s\n", "** GL ERROR **", type, severity, message );
 }
 
+static unsigned int uboAspectFix = 0;
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
+    if (width == 0 || height == 0) //Minimized
+        return;
+
     Configuration::windowWidth = width;
     Configuration::windowHeight = height;
+    Configuration::aspectRatio = (float)width / (float)height;
+    glViewport(0, 0, width, height);
+
+    float aspectFixMatrix[12] = {1.0f / Configuration::aspectRatio, 0, 0, 0, //GLSL aligns vec3 to vec4, so we have to add this extra zeros
+                                 0, 1, 0, 0,
+                                 0, 0, 1, 0};
+    glBindBuffer(GL_UNIFORM_BUFFER, uboAspectFix);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(aspectFixMatrix), aspectFixMatrix);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
 
 void Rhythm::initGlfw(){
@@ -78,17 +92,15 @@ void Rhythm::initGlfw(){
     glfwSetScrollCallback(window, scrollCallback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-    auto aspectRatio = (float)((double)Configuration::windowHeight/(double)Configuration::windowWidth);
-    float aspectFixMatrix[16] = {aspectRatio, 0, 0, 0, //GLSL aligns vec3 to vec4, so we have to add this extra zeros
-                                0, 1, 0, 0,
-                                0, 0, 1, 0,
-                                0, 0, 0, 0};
-    unsigned int uboAspectFix;
     glGenBuffers(1, &uboAspectFix);
     glBindBuffer(GL_UNIFORM_BUFFER, uboAspectFix);
-    glBufferData(GL_UNIFORM_BUFFER, 48, aspectFixMatrix, GL_STATIC_DRAW);
+    glBufferData(GL_UNIFORM_BUFFER, 48, nullptr, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
     glBindBufferBase(GL_UNIFORM_BUFFER, 0, uboAspectFix);
+
+    int width, height;
+    glfwGetFramebufferSize(window, &width, &height);
+    framebuffer_size_callback(window, width, height);
 }
 
 void Rhythm::initImGui(){
@@ -114,7 +126,7 @@ void Rhythm::renderImGui(){
     ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
     ImGui::Text("Score: %d", Level::score);
     ImGui::Text("Player Pos: %.2f %.2f", entityManager->player.pos().x, entityManager->player.pos().y);
-    ImGui::Text("Mouse Pos: %.2f %.2f", inputHandler->previousCursorPos.x, inputHandler->previousCursorPos.y);
+    ImGui::Text("Mouse Pos: %.2f %.2f", Global::crosshair->getPos().x, Global::crosshair->getPos().y);
     //ImGui::Text("Player BB: minX: %.2f, maxX: %.2f, minY: %.2f, maxY: %.2f", entityManager->player.collisionBB.minX, entityManager->player.collisionBB.maxX, entityManager->player.collisionBB.minY, entityManager->player.collisionBB.maxY);
     ImGui::Text("OnGround: %d", Global::player->onGround);
 
@@ -170,7 +182,7 @@ void Rhythm::init() {
 
     Global::textureManager = &textureManager;
     Global::tileManager = &tileManager;
-    Global::cursor = &uiRenderer->getCursor();
+    Global::crosshair = &uiRenderer->getCrosshair();
     Global::physicsEngine = physicsEngine;
     Global::camera = new Camera();
 
@@ -199,7 +211,7 @@ void Rhythm::mainLoop() {
         inputHandler->processMouseClickInput();
         inputHandler->processMouseInput();
 
-        BeatManager::onUpdate();
+        BeatManager::onUpdate(realDiff);
         physicsEngine->onUpdate(diff);
         soundEngine->onUpdate(realDiff);
         particleManager->onUpdate(diff);
