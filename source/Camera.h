@@ -20,7 +20,10 @@ public:
 
 private:
     glm::vec2 viewOffset = {0,0};
+    float followX = 0.0f; // Camera position without the look ahead
+    float lookAhead = 0.0f; // How far it's leaning right now.
 
+    float updateLookAhead(float deltaTime);
     static glm::vec2 limitToBounds(glm::vec2 target);
 };
 

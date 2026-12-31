@@ -23,16 +23,33 @@ void Camera::setOffset(float x, float y) {
 void Camera::onUpdate(float deltaTime) {
     const glm::vec2& playerPos = Global::player->pos();
 
-    //Camera wants to keep the player at the edge of the dead zone. Inside of it, target is the current position
     glm::vec2 target = playerPos - glm::clamp(playerPos - viewOffset, -Configuration::cameraDeadZone, Configuration::cameraDeadZone);
+    target.x = updateLookAhead(deltaTime);
     target = limitToBounds(target);
 
-    //Covers the same part of the remaining distance in the same time, regardless of the frame rate
     viewOffset.x += (target.x - viewOffset.x) * (1.0f - std::exp(-Configuration::cameraFollowSpeed.x * deltaTime));
     viewOffset.y += (target.y - viewOffset.y) * (1.0f - std::exp(-Configuration::cameraFollowSpeed.y * deltaTime));
 }
 
+float Camera::updateLookAhead(float deltaTime) {
+    const float playerX = Global::player->pos().x;
+
+    float mouse = Global::crosshair->getPos().x / Configuration::aspectRatio;
+    float strength = (std::abs(mouse) - Configuration::cameraMouseDeadZone) / (Configuration::fullLookAheadAt - Configuration::cameraMouseDeadZone);
+    strength = std::clamp(strength, 0.0f, 1.0f);
+
+    float followTarget = playerX - std::clamp(playerX - followX, -Configuration::cameraDeadZone, Configuration::cameraDeadZone);
+    followX += (followTarget - followX) * (1.0f - std::exp(-Configuration::cameraFollowSpeed.x * deltaTime));
+
+    float wantedLookAhead = strength * (std::copysign(Configuration::cameraLookAhead, mouse) + playerX - followX);
+    lookAhead += (wantedLookAhead - lookAhead) * (1.0f - std::exp(-Configuration::cameraLookAheadSpeed * deltaTime));
+
+    return followTarget + lookAhead;
+}
+
 void Camera::snapToPlayer() {
+    followX = Global::player->pos().x;
+    lookAhead = 0.0f;
     viewOffset = limitToBounds(Global::player->pos());
 }
 

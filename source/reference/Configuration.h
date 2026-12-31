@@ -37,10 +37,13 @@ public:
     static float allowedBeatOffsetPerfect; // % of the second that beat can be off so it is considered perfect (0.01 = 10ms)
     static float allowedBeatOffsetGood; // % of the second that beat can be off so it is considered perfect (0.1 = 100ms)
 
-
     //Camera
-    static glm::vec2 cameraFollowSpeed;
-    static float cameraDeadZone;
+    static glm::vec2 cameraFollowSpeed; // How far the player can move before the camera follows
+    static float cameraDeadZone; // How quickly it catches up, sideways and vertically
+    static float cameraMouseDeadZone; // Where the mouse lean starts
+    static float cameraLookAhead; // How far it leans
+    static float cameraLookAheadSpeed; // How fast it leans
+    static float fullLookAheadAt; // Where the lean reaches its maximum
 
     //UI
     static float cursorScale; //Scale Percent
