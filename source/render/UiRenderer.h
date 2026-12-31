@@ -18,13 +18,16 @@ public:
     Sprite& getCursor();
 
     static bool showCollisionBoxes;
+    static bool showTriggerBoxes;
 private:
     Sprite cursor{Textures::CURSOR};
     Sprite multiplierFrame{Textures::MULTIPLIER_FRAME};
     Sprite multiplierFlame{Textures::FLAME_CIRCLE, 12};
     Sprite collisionBox{Textures::COLLISION_BOX};
+    Sprite triggerBoxEdge{Textures::BLANK};
 
     void renderCollisionBoxes();
+    void renderTriggerBoxes();
 };
 
 

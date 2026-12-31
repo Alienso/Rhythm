@@ -24,6 +24,7 @@ public:
     void onUpdate(float deltaTime);
 
     Room& getCurrentRoom();
+    [[nodiscard]] const std::vector<Room>& getRooms() const;
     static void increaseScore(unsigned int amount, float scoreMultiplier);
 
     std::optional<AxisAlignedBB> bounds; //Limits the camera everywhere outside the current room

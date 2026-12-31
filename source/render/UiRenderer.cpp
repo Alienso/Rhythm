@@ -7,8 +7,10 @@
 #include "glad/glad.h"
 #include "physics/AxisAlignedBB.h"
 #include "reference/Global.h"
+#include "level/Level.h"
 
 bool UiRenderer::showCollisionBoxes = false;
+bool UiRenderer::showTriggerBoxes = false;
 
 UiRenderer::UiRenderer() {
     cursor.scale = {0.025 * Configuration::cursorScale,0.025 * Configuration::cursorScale};
@@ -55,6 +57,8 @@ void UiRenderer::onRender() {
 
     if (showCollisionBoxes)
         renderCollisionBoxes();
+    if (showTriggerBoxes)
+        renderTriggerBoxes();
 
 }
 
@@ -64,6 +68,29 @@ void UiRenderer::renderCollisionBoxes() {
         collisionBox.scale = { (collisionBB.maxX - collisionBB.minX) / 2.0f , (collisionBB.maxY - collisionBB.minY) / 2.0f };
         collisionBox.translate = { (collisionBB.maxX + collisionBB.minX) / 2.0f, (collisionBB.maxY + collisionBB.minY) / 2.0f };
         collisionBox.onRender();
+    }
+}
+
+void UiRenderer::renderTriggerBoxes() {
+    constexpr float halfThickness = 0.004f;
+
+    for (const Room& room : Global::currentLevel->getRooms()) {
+        for (const Trigger& trigger : room.triggers) {
+            const AxisAlignedBB& box = trigger.bounds;
+            glm::vec2 center = box.getCenter();
+            triggerBoxEdge.tint = trigger.isUsed ? glm::vec4(0.6f, 0.6f, 0.6f, 1.0f) : glm::vec4(0.0f, 0.9f, 1.0f, 1.0f);
+
+            triggerBoxEdge.scale = { box.getWidth() / 2.0f, halfThickness };
+            for (float y : { box.minY + halfThickness, box.maxY - halfThickness }) {
+                triggerBoxEdge.translate = { center.x, y };
+                triggerBoxEdge.onRender();
+            }
+            triggerBoxEdge.scale = { halfThickness, box.getHeight() / 2.0f };
+            for (float x : { box.minX + halfThickness, box.maxX - halfThickness }) {
+                triggerBoxEdge.translate = { x, center.y };
+                triggerBoxEdge.onRender();
+            }
+        }
     }
 }
 

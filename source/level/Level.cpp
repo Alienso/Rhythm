@@ -101,6 +101,10 @@ void Level::increaseScore(unsigned int amount, float scoreMultiplier) {
     score += amount * Global::player->getCurrentRhythmMultiplier()->scoreMultiplier * scoreMultiplier;
 }
 
+const std::vector<Room>& Level::getRooms() const {
+    return rooms;
+}
+
 Room &Level::getCurrentRoom() {
     return rooms[currentRoomIndex];
 }

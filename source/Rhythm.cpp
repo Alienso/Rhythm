@@ -127,6 +127,7 @@ void Rhythm::renderImGui(){
         soundEngine->seek(-10);
 
     ImGui::Checkbox("Render collision boxes", &UiRenderer::showCollisionBoxes);
+    ImGui::Checkbox("Render trigger boxes", &UiRenderer::showTriggerBoxes);
 
     ImGui::Text("ComboPoints: %f", Global::player->comboPoints);
     ImGui::Text("Multiplier: %i", Global::player->rhythmMultiplierIndex);
